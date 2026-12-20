@@ -1,14 +1,9 @@
-import { expect, mock, test } from "bun:test";
+import { expect, test } from "bun:test";
 
 import { parseUserInput } from "better-auth/db";
 
-mock.module("cloudflare:workers", () => ({
-  env: {
-    BETTER_AUTH_SECRET: "test-secret-with-at-least-32-characters",
-    BETTER_AUTH_URL: "http://localhost",
-    DATABASE_URL: "postgresql://test:test@127.0.0.1:1/test",
-  },
-}));
+import "./environment";
+
 const { POST } = await import("../src/app/(routes)/api/chat/route");
 const { GET } = await import("../src/app/api/auth/[...all]/route");
 const { getAuth } = await import("../src/lib/auth");

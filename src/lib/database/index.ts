@@ -1,19 +1,8 @@
-import { neon, neonConfig } from "@neondatabase/serverless";
 import { env } from "cloudflare:workers";
-import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
+import { drizzle } from "drizzle-orm/d1";
 
-import * as schema from "#/lib/database/schema";
-
-let _db: NeonHttpDatabase<typeof schema> | null = null;
+import { relations } from "#/lib/database/schema";
 
 export function getDatabase() {
-  if (_db) return _db;
-
-  if (new URL(env.DATABASE_URL).hostname === "db.localtest.me") {
-    neonConfig.fetchEndpoint = "http://db.localtest.me:4444/sql";
-  }
-  const sql = neon(env.DATABASE_URL);
-  const database = drizzle({ client: sql, schema });
-  _db = database;
-  return database;
+  return drizzle(env.DATABASE, { relations });
 }

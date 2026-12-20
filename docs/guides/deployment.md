@@ -1,0 +1,32 @@
+# Deployment
+
+[Alchemy](https://alchemy.run) deploys every Cloudflare resource from [`alchemy.run.ts`](../../alchemy.run.ts): the Worker on `pennywise.dennise.me`, built from the Vinext app by `Website.Vinext`, its `VINEXT_KV_CACHE` namespace, and the D1 database. It builds the app, applies the migrations in `migrations/` to D1, and creates or updates everything in one step. See [ADR 0002](../decisions/0002-alchemy-and-infisical.md).
+
+| Command                           | Action                                                               |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `just plan`                       | Preview the changes `just deploy` would make, with the same options. |
+| `just deploy`                     | Deploy the `production` stage with Infisical's `prod` secrets.       |
+| `just environment=staging deploy` | Deploy a separate `staging` stage with Infisical's `dev` secrets.    |
+| `just environment=<name> destroy` | Delete every resource of a stage. Without `environment`, it refuses. |
+
+## Stages
+
+`environment` selects the stage. An empty environment or `production` deploys the `production` stage; any other name deploys its own stage. `workerName` in `alchemy.run.ts` is the only hard-coded name, and every resource name derives from it. The `production` stage keeps the Worker name deployed before Alchemy, `pennywise`, and adopts it. Every other stage appends its name, so the `staging` stage's Worker and database are `pennywise-staging`. Only `production` is served on `pennywise.dennise.me`; other stages use their `workers.dev` URL.
+
+Deployed stages keep their state in Cloudflare, in the `pennywise-state` Worker, so CI and every machine with the Cloudflare credentials share it. Secrets stored in state are encrypted with `ALCHEMY_PASSWORD`; keep it in a password manager, since losing it loses access to them. The deployment token needs access to Workers Scripts, Workers KV, D1, and the `pennywise.dennise.me` zone's Workers routes.
+
+## Secrets
+
+Application secrets live in the `pennywise` project in [Infisical](https://infisical.com): the `production` stage reads the `prod` environment, and every other stage reads `dev` unless a local `.env` exists. `production` never reads `.env`. The Worker reads `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and the `OPENROUTER_*` keys listed in [`.env.template`](../../.env.template). Add any new key to the Worker's `env` in `alchemy.run.ts`, to `.env.template`, and to both Infisical environments.
+
+`BETTER_AUTH_URL` is the stage's public URL. Set it in a stage's secrets before signing in on that stage, since the `dev` value points at `http://localhost:3000`.
+
+Supply `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, and `ALCHEMY_PASSWORD` through the process environment. Locally, connect a machine identity once with `bunx alchemy profile edit --add Infisical`, or export an `INFISICAL_TOKEN`.
+
+## Automatic Deployment
+
+A push to `main` runs the [Alchemy Deployment workflow](../../.github/workflows/deploy.yml) after the [Quality Gate](../../.github/workflows/test.yml) passes. It uses the GitHub `Production` environment, sets the deployment credentials from repository secrets, logs into Infisical with its OIDC token through the machine identity in `INFISICAL_IDENTITY_ID`, and runs `just deploy --yes`, since a push to `main` approves the plan printed in the log. A manual run deploys the selected branch, but the Infisical identity trusts only `main`, so a manual run from another branch fails before deploying.
+
+## Data
+
+Migrations run on every deploy, before the new Worker version serves traffic, so keep each migration compatible with the running version. Before a risky migration, export the stage's database from the D1 dashboard, and use D1 Time Travel to restore it to an earlier point when a release corrupts data.

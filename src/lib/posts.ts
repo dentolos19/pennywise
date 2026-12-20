@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { getDatabase } from "#/lib/database";
 import { post } from "#/lib/database/schema";
@@ -28,7 +28,7 @@ export async function getPost(postId: string) {
 export async function getPostsWithUsers() {
   const database = getDatabase();
   const results = await database.query.post.findMany({
-    orderBy: [desc(post.createdAt)],
+    orderBy: { createdAt: "desc" },
     with: { user: { columns: { id: true, name: true } } },
   });
   return results;

@@ -1,30 +1,40 @@
-import { relations } from "drizzle-orm";
-import { boolean, index, jsonb, pgTable, real, text, timestamp } from "drizzle-orm/pg-core";
+import { defineRelations, sql } from "drizzle-orm";
+import { customType, index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+// Timestamps are UTC ISO 8601 text with milliseconds, the format of `Date.prototype.toISOString`, so they sort and
+// compare as text. The app reads and writes them as `Date` objects, and raw SQL writes the same format with `now`.
+export const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
+
+const timestamp = customType<{ data: Date; driverData: string }>({
+  dataType: () => "text",
+  toDriver: (value) => new Date(value).toISOString(),
+  fromDriver: (value) => new Date(value),
+});
 
 // ─── Better Auth: User ───
-export const user = pgTable("users", {
+export const user = sqliteTable("users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").default(false).notNull(),
+  emailVerified: integer("email_verified", { mode: "boolean" }).default(false).notNull(),
   image: text("image"),
   description: text("description"),
   points: real("points").default(0).notNull(),
   monthlyBudget: real("monthly_budget"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").default(now).notNull(),
   updatedAt: timestamp("updated_at")
     .$onUpdate(() => new Date())
     .notNull(),
 });
 
 // ─── Better Auth: Session ───
-export const session = pgTable(
+export const session = sqliteTable(
   "sessions",
   {
     id: text("id").primaryKey(),
     expiresAt: timestamp("expires_at").notNull(),
     token: text("token").notNull().unique(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at").default(now).notNull(),
     updatedAt: timestamp("updated_at")
       .$onUpdate(() => new Date())
       .notNull(),
@@ -38,7 +48,7 @@ export const session = pgTable(
 );
 
 // ─── Better Auth: Account ───
-export const account = pgTable(
+export const account = sqliteTable(
   "accounts",
   {
     id: text("id").primaryKey(),
@@ -54,7 +64,7 @@ export const account = pgTable(
     refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
     scope: text("scope"),
     password: text("password"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at").default(now).notNull(),
     updatedAt: timestamp("updated_at")
       .$onUpdate(() => new Date())
       .notNull(),
@@ -63,14 +73,14 @@ export const account = pgTable(
 );
 
 // ─── Better Auth: Verification ───
-export const verification = pgTable(
+export const verification = sqliteTable(
   "verifications",
   {
     id: text("id").primaryKey(),
     identifier: text("identifier").notNull(),
     value: text("value").notNull(),
     expiresAt: timestamp("expires_at").notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at").default(now).notNull(),
     updatedAt: timestamp("updated_at")
       .$onUpdate(() => new Date())
       .notNull(),
@@ -79,7 +89,7 @@ export const verification = pgTable(
 );
 
 // ─── Posts ───
-export const post = pgTable("posts", {
+export const post = sqliteTable("posts", {
   id: text("id")
     .primaryKey()
     .$default(() => crypto.randomUUID()),
@@ -88,14 +98,14 @@ export const post = pgTable("posts", {
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").default(now).notNull(),
   updatedAt: timestamp("updated_at")
     .$onUpdate(() => new Date())
     .notNull(),
 });
 
 // ─── Expenses ───
-export const expense = pgTable("expenses", {
+export const expense = sqliteTable("expenses", {
   id: text("id")
     .primaryKey()
     .$default(() => crypto.randomUUID()),
@@ -104,48 +114,34 @@ export const expense = pgTable("expenses", {
   date: timestamp("date").notNull(),
   cost: real("cost").notNull(),
   quantity: real("quantity").notNull(),
-  tags: jsonb("tags").$type<string[]>().default([]).notNull(),
+  tags: text("tags", { mode: "json" }).$type<string[]>().default([]).notNull(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").default(now).notNull(),
   updatedAt: timestamp("updated_at")
     .$onUpdate(() => new Date())
     .notNull(),
 });
 
 // ─── Relations ───
-export const userRelations = relations(user, ({ many }) => ({
-  sessions: many(session),
-  accounts: many(account),
-  posts: many(post),
-  expenses: many(expense),
-}));
-
-export const sessionRelations = relations(session, ({ one }) => ({
-  user: one(user, {
-    fields: [session.userId],
-    references: [user.id],
-  }),
-}));
-
-export const accountRelations = relations(account, ({ one }) => ({
-  user: one(user, {
-    fields: [account.userId],
-    references: [user.id],
-  }),
-}));
-
-export const postRelations = relations(post, ({ one }) => ({
-  user: one(user, {
-    fields: [post.userId],
-    references: [user.id],
-  }),
-}));
-
-export const expenseRelations = relations(expense, ({ one }) => ({
-  user: one(user, {
-    fields: [expense.userId],
-    references: [user.id],
-  }),
+export const relations = defineRelations({ user, session, account, verification, post, expense }, (r) => ({
+  user: {
+    sessions: r.many.session(),
+    accounts: r.many.account(),
+    posts: r.many.post(),
+    expenses: r.many.expense(),
+  },
+  session: {
+    user: r.one.user({ from: r.session.userId, to: r.user.id, optional: false }),
+  },
+  account: {
+    user: r.one.user({ from: r.account.userId, to: r.user.id, optional: false }),
+  },
+  post: {
+    user: r.one.user({ from: r.post.userId, to: r.user.id, optional: false }),
+  },
+  expense: {
+    user: r.one.user({ from: r.expense.userId, to: r.user.id, optional: false }),
+  },
 }));

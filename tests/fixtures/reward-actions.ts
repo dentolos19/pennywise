@@ -1,57 +1,46 @@
 import { mock } from "bun:test";
 import { strict as assert } from "node:assert";
 
-import { PgDialect } from "drizzle-orm/pg-core";
+import { database } from "../environment";
 
-const dialect = new PgDialect();
 let currentUser: string | null = "member-1";
-let found = true;
-let writes = 0;
-let setQuery: { sql: string; params: unknown[] };
-let whereQuery: { sql: string; params: unknown[] };
 mock.module("../../src/lib/auth", () => ({
   requireUserId: async () => {
     if (!currentUser) throw new Error("Unauthorized");
     return currentUser;
   },
 }));
-mock.module("../../src/lib/database", () => ({
-  getDatabase: () => ({
-    update: () => ({
-      set(values: { points: Parameters<PgDialect["sqlToQuery"]>[0] }) {
-        setQuery = dialect.sqlToQuery(values.points);
-        return {
-          where(predicate: Parameters<PgDialect["sqlToQuery"]>[0]) {
-            whereQuery = dialect.sqlToQuery(predicate);
-            return {
-              returning: async () => {
-                writes++;
-                return found ? [{ points: 1000 }] : [];
-              },
-            };
-          },
-        };
-      },
-    }),
-  }),
-}));
 const { completeLessonAction } = await import("../../src/app/(platform)/learn/actions");
 const { redeemItemAction } = await import("../../src/app/(platform)/shop/actions");
-await completeLessonAction("lv1", [2, 2, 0, 1, 1]);
-assert.match(setQuery!.sql, /"points"\s*\+/);
-assert.deepEqual(setQuery!.params, [1000]);
-assert.ok(whereQuery!.params.includes("member-1"));
+
+const timestamp = new Date().toISOString();
+for (const id of ["member-1", "member-2"])
+  database.run("INSERT INTO users (id, name, email, created_at, updated_at) VALUES (?, ?, ?, ?, ?)", [
+    id,
+    id,
+    `${id}@example.com`,
+    timestamp,
+    timestamp,
+  ]);
+const points = (id: string) =>
+  database.query<{ points: number }, [string]>("SELECT points FROM users WHERE id = ?").get(id)!.points;
+
+// Lessons award the catalog's points only for a fully correct answer set, and only to the signed-in user.
+assert.equal(await completeLessonAction("lv1", [2, 2, 0, 1, 1]), 1000);
 await assert.rejects(completeLessonAction("lv1", [2, 2, 0, 1, 0]));
-assert.equal(writes, 1);
-await redeemItemAction("$15 Shopping Voucher");
-assert.match(setQuery!.sql, /"points"\s*-/);
-assert.deepEqual(setQuery!.params, [9000]);
-assert.match(whereQuery!.sql, /"points"\s*>=/);
-assert.ok(whereQuery!.params.includes("member-1"));
-assert.ok(whereQuery!.params.includes(9000));
-found = false;
+assert.equal(points("member-1"), 1000);
+assert.equal(points("member-2"), 0);
+
+// Redemption checks and deducts the balance in one conditional update, so it never goes negative.
 await assert.rejects(redeemItemAction("$15 Shopping Voucher"), /Insufficient points/);
+assert.equal(points("member-1"), 1000);
+database.run("UPDATE users SET points = 9500 WHERE id = ?", ["member-1"]);
+assert.equal(await redeemItemAction("$15 Shopping Voucher"), 500);
+await assert.rejects(redeemItemAction("Unknown reward"));
+assert.equal(points("member-1"), 500);
+
 currentUser = null;
 await assert.rejects(completeLessonAction("lv1", [2, 2, 0, 1, 1]), /Unauthorized/);
-assert.equal(writes, 3);
-console.log("Reward actions enforce authentication, catalog values and atomic balance predicates.");
+await assert.rejects(redeemItemAction("$15 Shopping Voucher"), /Unauthorized/);
+assert.equal(points("member-1"), 500);
+console.log("Reward actions enforce authentication, catalog values and atomic balances.");

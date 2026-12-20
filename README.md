@@ -18,10 +18,12 @@ Users learn through short quizzes, earn points to redeem in a rewards shop, shar
 ## Tech Stack
 
 - [Vinext](https://vinext.dev) for running the Next.js App Router on Vite.
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/) for hosting.
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/) and [D1](https://developers.cloudflare.com/d1/) for hosting and the database.
+- [Alchemy](https://alchemy.run) for declaring and deploying the Cloudflare resources.
+- [Infisical](https://infisical.com) for application secrets.
 - [React](https://react.dev) for the user interface.
 - [MUI](https://mui.com/material-ui/) and [Tailwind CSS](https://tailwindcss.com) for components and styling.
-- [Drizzle ORM](https://orm.drizzle.team) and [Neon](https://neon.com) for the Postgres database.
+- [Drizzle ORM](https://orm.drizzle.team) for the database schema, queries, and migrations.
 - [Better Auth](https://better-auth.com) for email and password accounts.
 - [AI SDK](https://ai-sdk.dev) and [OpenRouter](https://openrouter.ai) for the AI assistant.
 - [Bun](https://bun.sh) for dependencies, linting, formatting, type checking, and tests.
@@ -30,25 +32,25 @@ Users learn through short quizzes, earn points to redeem in a rewards shop, shar
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) 1.4 or newer
-- [Just](https://just.systems) 1.41 or newer
-- [Docker](https://www.docker.com) with Compose
+- [Bun](https://bun.sh) 1.5 or newer
+- [Node.js](https://nodejs.org) 22.23 or newer
+- [Just](https://just.systems)
 
 ### Setup
 
-1. Copy `.env.template` to `.env` and fill in `BETTER_AUTH_SECRET` and `OPENROUTER_API_KEY`.
-
-   ```sh
-   cp .env.template .env
-   ```
-
-2. Install dependencies, start the local database, and apply migrations.
+1. Run `just setup` to install packages.
 
    ```sh
    just setup
    ```
 
-3. Start the development server and open `http://localhost:3000`.
+2. Connect Alchemy to the `pennywise` project in Infisical. Without Infisical access, copy `.env.template` to `.env` and fill in your own or the owner's secrets.
+
+   ```sh
+   bunx alchemy profile edit --add Infisical
+   ```
+
+3. Run `just start` and open http://localhost:3000. The app runs against a local D1 database.
 
    ```sh
    just start
@@ -56,7 +58,13 @@ Users learn through short quizzes, earn points to redeem in a rewards shop, shar
 
 ## Documentation
 
-- [Cloudflare Development](docs/guides/cloudflare.md)
+- [Agent Instructions](AGENTS.md)
+- [Product Specifications](PRODUCT.md)
+- [Design System](DESIGN.md)
+- [Documentation Guidelines](docs/README.md)
+- [Local Development](docs/guides/development.md)
+- [Deployment](docs/guides/deployment.md)
+- [Security Checks](docs/guides/security-checks.md)
 
 ## License
 

@@ -1,11 +1,11 @@
 *.d.ts
 *.tsbuildinfo
 .DS_Store
+.alchemy/
 .cloudflare/
 .env*
 .idea/
 .next/
-.open-next/
 .playwright-cli/
 .tmp/
 .vinext/

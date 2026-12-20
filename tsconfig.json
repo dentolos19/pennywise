@@ -1,14 +1,15 @@
 {
-  "include": ["src", "tests", "*.config.ts", ".cloudflare/types"],
+  "include": ["src", "tests", "*.config.ts", "alchemy.run.ts"],
   "compilerOptions": {
     "lib": ["dom", "dom.iterable", "esnext"],
     "skipLibCheck": true,
-    "types": ["bun", "vite/client"],
+    "types": ["bun", "vite/client", "@cloudflare/workers-types"],
     "strict": true,
     "noEmit": true,
     "module": "esnext",
     "moduleResolution": "bundler",
     "isolatedModules": true,
+    "allowImportingTsExtensions": true,
     "jsx": "preserve",
     "paths": {
       "#/*": ["./src/*"]

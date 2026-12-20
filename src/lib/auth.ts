@@ -4,12 +4,13 @@ import { env } from "cloudflare:workers";
 import { headers } from "next/headers";
 
 import { getDatabase } from "#/lib/database";
+import { account, session, user, verification } from "#/lib/database/schema";
 
 function createAuth() {
   return betterAuth({
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
-    database: drizzleAdapter(getDatabase(), { provider: "pg" }),
+    database: drizzleAdapter(getDatabase(), { provider: "sqlite", schema: { user, session, account, verification } }),
     emailAndPassword: {
       enabled: true,
     },
