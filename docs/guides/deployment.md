@@ -1,6 +1,6 @@
 # Deployment
 
-[Alchemy](https://alchemy.run) deploys every Cloudflare resource from [`alchemy.run.ts`](../../alchemy.run.ts): the Worker on `pennywise.dennise.me`, built from the Vinext app by `Website.Vinext`, its `VINEXT_KV_CACHE` namespace, and the D1 database. It builds the app, applies the migrations in `migrations/` to D1, and creates or updates everything in one step. See [ADR 0002](../decisions/0002-alchemy-and-infisical.md).
+[Alchemy](https://alchemy.run) deploys every Cloudflare resource from [`alchemy.run.ts`](../../alchemy.run.ts): the `pennywise-app` Worker on `pennywise.dennise.me`, built from the Vinext app by `Website.Vinext`, its `VINEXT_KV_CACHE` namespace, and the D1 database. It builds the app, applies the migrations in `migrations/` to D1, and creates or updates everything in one step. See [ADR 0002](../decisions/0002-alchemy-and-infisical.md).
 
 | Command                           | Action                                                               |
 | --------------------------------- | -------------------------------------------------------------------- |
@@ -11,7 +11,7 @@
 
 ## Stages
 
-`environment` selects the stage. An empty environment or `production` deploys the `production` stage; any other name deploys its own stage. `workerName` in `alchemy.run.ts` is the only hard-coded name, and every resource name derives from it. The `production` stage keeps the Worker name deployed before Alchemy, `pennywise`, and adopts it. Every other stage appends its name, so the `staging` stage's Worker and database are `pennywise-staging`. Only `production` is served on `pennywise.dennise.me`; other stages use their `workers.dev` URL.
+`environment` selects the stage. An empty environment or `production` deploys the `production` stage; any other name deploys its own stage. `workerName` in `alchemy.run.ts` is the only hard-coded name, and every resource name derives from it. The `production` stage's app Worker is `pennywise-app` and its database `pennywise`. Every other stage appends its name, so the `staging` stage's Worker is `pennywise-app-staging` and its database `pennywise-staging`. The stack adopts nothing, so a name that already exists in Cloudflare fails the deploy instead of taking over a live resource. Only `production` is served on `pennywise.dennise.me`; other stages use their `workers.dev` URL.
 
 Deployed stages keep their state in Cloudflare, in the `pennywise-state` Worker, so CI and every machine with the Cloudflare credentials share it. Secrets stored in state are encrypted with `ALCHEMY_PASSWORD`; keep it in a password manager, since losing it loses access to them. The deployment token needs access to Workers Scripts, Workers KV, D1, and the `pennywise.dennise.me` zone's Workers routes.
 

@@ -220,6 +220,14 @@ def verify(neon, target):
     return problems
 
 
+def parse(text):
+    """Reads JSON text, or keeps text such as Markdown that only starts like JSON."""
+    try:
+        return json.loads(text)
+    except ValueError:
+        return text
+
+
 def same(left, right):
     if right is None or len(left) != len(right):
         return False
@@ -228,7 +236,7 @@ def same(left, right):
             if a is None or b is None or not math.isclose(a, b, rel_tol=1e-12):
                 return False
         elif isinstance(a, str) and a[:1] in "[{" and isinstance(b, str):
-            if json.loads(a) != json.loads(b):
+            if a != b and parse(a) != parse(b):
                 return False
         elif a != b:
             return False

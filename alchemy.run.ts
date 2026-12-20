@@ -16,9 +16,9 @@ const infisicalProject = "pennywise";
 const domain = "pennywise.dennise.me";
 
 /**
- * Derives every resource name from `workerName`. Production keeps the Worker name deployed before Alchemy, so adopting
- * it keeps the live Worker, and every other stage appends its own name, so `pennywise` becomes `pennywise-staging`.
- * Names only allow lowercase letters, digits, and hyphens, so `dev_dennise` becomes `dev-dennise`.
+ * Derives every resource name from `workerName`: the app Worker is `pennywise-app` and the database `pennywise`. Every
+ * stage other than production appends its own name, so `pennywise-app` becomes `pennywise-app-staging`. Names only
+ * allow lowercase letters, digits, and hyphens, so `dev_dennise` becomes `dev-dennise`.
  */
 const names = Effect.gen(function* () {
   const { stage } = yield* Stack;
@@ -40,7 +40,7 @@ export const App = Cloudflare.Website.Vinext(
     const name = yield* names;
     const production = stage === productionStage;
     return {
-      name: name(),
+      name: name("app"),
       main: "./src/server.ts",
       compatibility: { date: "2026-10-01", flags: ["nodejs_compat"] },
       // Production is served only on its custom domain; other stages use their workers.dev URL.
@@ -98,8 +98,5 @@ export default Alchemy.Stack(
   Effect.gen(function* () {
     const app = yield* App;
     return { url: app.url };
-  }).pipe(
-    // Takes over resources deployed before Alchemy, keeping the live Worker, instead of failing on the conflict.
-    Alchemy.AdoptPolicy.adopt(true),
-  ),
+  }),
 );

@@ -10,16 +10,20 @@ Pennywise deployed with the `cf` CLI from `cloudflare.config.ts`, uploaded every
 
 ## Decision
 
-[`alchemy.run.ts`](../../alchemy.run.ts) declares every resource: the Worker on `pennywise.dennise.me`, built by Alchemy's `Website.Vinext` resource from [`src/server.ts`](../../src/server.ts), and the D1 database with its migrations. `Website.Vinext` injects its own Cloudflare Vite plugin, so `vite.config.ts` registers only `vinext()`, and it adds the `VINEXT_KV_CACHE` namespace for Vinext's data cache. `just plan`, `just deploy`, and `just destroy` run Alchemy for a stage chosen by `environment`. The `production` stage adopts the existing `pennywise` Worker; other stages append their name and use `workers.dev`.
+[`alchemy.run.ts`](../../alchemy.run.ts) declares every resource: the Worker on `pennywise.dennise.me`, built by Alchemy's `Website.Vinext` resource from [`src/server.ts`](../../src/server.ts), and the D1 database with its migrations. `Website.Vinext` injects its own Cloudflare Vite plugin, so `vite.config.ts` registers only `vinext()`, and it adds the `VINEXT_KV_CACHE` namespace for Vinext's data cache. `just plan`, `just deploy`, and `just destroy` run Alchemy for a stage chosen by `environment`. The app deploys as a new Worker, `pennywise-app` in production and `pennywise-app-<stage>` elsewhere, and the stack adopts nothing; other stages use `workers.dev`.
 
 Application secrets live in the `pennywise` Infisical project, `prod` for production and `dev` for every other stage. Stages other than production read a local `.env` instead when one exists. Deployed state lives in the `pennywise-state` Worker, encrypted with `ALCHEMY_PASSWORD`; `alchemy dev` keeps its state on the machine.
 
 The workflow keeps the GitHub `Production` environment and its push trigger on `main`, deploys only after the Quality Gate passes, and logs into Infisical with GitHub's OIDC token through the shared `github-actions` identity, which trusts only `main`.
 
+The cutover never changed the `pennywise` Worker deployed before Alchemy. `pennywise-app` was deployed from a workstation on `workers.dev` only and checked against the production D1 database, then the `pennywise.dennise.me` custom domain was moved to it in one call to the Workers domains API with `override_existing_origin`.
+
 The client no longer reads `NEXT_PUBLIC_APP_URL` at build time. The auth client uses the page's origin, which is the app's own origin in every stage.
 
 ### Alternatives Considered
 
+- **Adopt the existing `pennywise` Worker.** Alchemy uploads a placeholder that answers every request with a 503 until the real upload finishes, as Space Tekong found, and renaming an adopted Worker later replaces and deletes it.
+- **Detach the domain, then deploy.** The site is down until the new Worker attaches it.
 - **Keep the `cf` CLI.** It works, but Pennywise would be the only app on it, and D1 would need separate provisioning.
 - **Use `Website.Vite` with the official Cloudflare plugin.** `Website.Vinext` already wires Vinext's RSC and SSR environments and its cache, so a hand-built Vite setup would only repeat it.
 
@@ -28,6 +32,7 @@ The client no longer reads `NEXT_PUBLIC_APP_URL` at build time. The auth client 
 - One file describes the infrastructure, and a stage is one command away for testing.
 - Manual workflow runs deploy only `main`, because the Infisical identity trusts no other branch.
 - Losing `ALCHEMY_PASSWORD` loses access to the secrets stored in state.
+- The old `pennywise` Worker is deleted in the cleanup of the [migration plan](../plans/2026-12-20-alchemy-d1-migration.md). Until then, moving the domain back to it is the fastest rollback.
 - The `BETTER_AUTH_SECRET`, `DATABASE_URL`, and `OPENROUTER_API_KEY` secrets and the variables in the GitHub `Production` environment become unused after the cutover in the [migration plan](../plans/2026-12-20-alchemy-d1-migration.md).
 
 ### References
