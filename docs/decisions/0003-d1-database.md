@@ -26,7 +26,7 @@ D1 is SQLite: it has no interactive transactions, row locks, `jsonb`, native boo
 ## Consequences
 
 - Tests run against in-memory SQLite with the migrations applied, and `just start` uses a local D1 database, so neither needs Docker.
-- The production data must be copied from Neon with [`scripts/migrate-neon.py`](../../scripts/migrate-neon.py) during the cutover in the [migration plan](../plans/2026-12-20-alchemy-d1-migration.md).
+- The production data was copied from Neon during the cutover, and Neon was then retired.
 
 ### References
 

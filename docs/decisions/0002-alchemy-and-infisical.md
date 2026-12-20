@@ -32,8 +32,8 @@ The client no longer reads `NEXT_PUBLIC_APP_URL` at build time. The auth client 
 - One file describes the infrastructure, and a stage is one command away for testing.
 - Manual workflow runs deploy only `main`, because the Infisical identity trusts no other branch.
 - Losing `ALCHEMY_PASSWORD` loses access to the secrets stored in state.
-- The old `pennywise` Worker was deleted once the domain served `pennywise-app`, so rolling back means redeploying the last Neon-backed commit, as the [migration plan](../plans/2026-12-20-alchemy-d1-migration.md) describes.
-- The `BETTER_AUTH_SECRET`, `DATABASE_URL`, and `OPENROUTER_API_KEY` secrets and the variables in the GitHub `Production` environment become unused after the cutover in the [migration plan](../plans/2026-12-20-alchemy-d1-migration.md).
+- The old `pennywise` Worker was deleted once the domain served `pennywise-app`, and Neon was retired the same day, so there is no rollback to the Neon-backed release.
+- The `BETTER_AUTH_SECRET`, `DATABASE_URL`, and `OPENROUTER_API_KEY` secrets and the variables in the GitHub `Production` environment became unused at the cutover and were removed.
 
 ### References
 
