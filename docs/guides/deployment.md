@@ -38,7 +38,7 @@ A push to `main` runs the [Alchemy Deployment workflow](../../.github/workflows/
 
 ## Drift Check
 
-The [Alchemy Drift workflow](../../.github/workflows/drift.yml) runs `just drift` for `production` every Monday at 01:00 UTC and on demand. It never repairs: the job fails with exit code 2 when someone changed a resource outside Alchemy, and with 3 when an interrupted deploy left one unchecked, so GitHub emails the owner. Review the printed plan, then fix the dashboard edit or run `just deploy`. Do not pass `--yes` or `--repair` to `just drift`, since both repair what they find.
+The [Alchemy Drift workflow](../../.github/workflows/drift.yml) runs `just drift` for `production` every Friday at 16:00 UTC (Saturday 00:00 Singapore time) and on demand. It never repairs: the job fails with exit code 2 when someone changed a resource outside Alchemy, and with 3 when an interrupted deploy left one unchecked, so GitHub emails the owner. Review the printed plan, then fix the dashboard edit or run `just deploy`. Do not pass `--yes` or `--repair` to `just drift`, since both repair what they find.
 
 ## Data
 
