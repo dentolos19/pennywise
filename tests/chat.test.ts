@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { parseUserInput } from "better-auth/db";
 
-import "./environment";
+import { chatLimit } from "./environment";
 
 const { POST } = await import("../src/app/(routes)/api/chat/route");
 const { GET } = await import("../src/app/api/auth/[...all]/route");
@@ -28,6 +28,33 @@ test("chat requires an authenticated session", async () => {
   const body = JSON.stringify({ messages: [{ id: "1", role: "user", parts: [{ type: "text", text: "hello" }] }] });
   const response = await POST(new Request("http://localhost/api/chat", { method: "POST", body }));
   expect(response.status).toBe(401);
+});
+
+test("chat limits each signed-in user and answers 429 before contacting the AI provider", async () => {
+  const { headers } = await getAuth().api.signUpEmail({
+    body: { email: "chat-limit@example.com", password: "a-long-test-password", name: "Chat Limit" },
+    returnHeaders: true,
+  });
+  const cookie = headers
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
+  const request = () =>
+    POST(
+      new Request("http://localhost/api/chat", {
+        method: "POST",
+        headers: { cookie },
+        body: JSON.stringify({ messages: [{ id: "1", role: "user", parts: [{ type: "text", text: "hello" }] }] }),
+      }),
+    );
+
+  chatLimit.counts.clear();
+  chatLimit.allowed = 0;
+  const response = await request();
+  chatLimit.allowed = 10;
+  expect(response.status).toBe(429);
+  expect(await response.json()).toEqual({ error: expect.any(String) });
+  expect(chatLimit.counts.size).toBe(1);
 });
 
 test("auth does not accept client-supplied point balances", () => {

@@ -11,6 +11,7 @@ Pennywise is a financial literacy app for teenagers with lessons, a rewards shop
 - `just test`: Run the Bun tests in `tests/` against in-memory SQLite.
 - `just secure`: Scan for leaked secrets, vulnerable dependencies, unsafe workflows, and risky code. See [Security Checks](docs/guides/security-checks.md).
 - `just plan`: Preview what `just deploy` would create, adopt, or change.
+- `just drift`: Report changes made outside Alchemy to the production resources. Never repairs.
 - `just deploy`: Create or update every resource, apply migrations, and deploy with Alchemy, using secrets from Infisical. Set `environment=<name>` to deploy another stage.
 - `just destroy`: Delete every resource of a stage. Refuses to run without an explicit `environment`.
 

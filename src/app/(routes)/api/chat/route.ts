@@ -34,6 +34,9 @@ export async function POST(req: Request) {
   const session = await getAuth().api.getSession({ headers: req.headers });
   if (!session?.user?.id) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
+  const { success } = await env.CHAT_LIMIT.limit({ key: session.user.id });
+  if (!success) return NextResponse.json({ error: "Too many requests. Try again in a minute." }, { status: 429 });
+
   const openrouter = createOpenAI({
     baseURL: "https://openrouter.ai/api/v1",
     apiKey: env.OPENROUTER_API_KEY,

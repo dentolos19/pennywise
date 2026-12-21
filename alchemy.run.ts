@@ -28,9 +28,17 @@ const names = Effect.gen(function* () {
 
 const secret = (key: string) => Config.Redacted(key);
 
+/** Only production is protected, so a test stage can still be destroyed. */
+const protectProduction = Effect.gen(function* () {
+  const { stage } = yield* Stack;
+  return stage === productionStage;
+});
+
 export const Database = Effect.gen(function* () {
   const name = yield* names;
-  return yield* Cloudflare.D1.Database("Database", { name: name(), migrations: "./migrations" });
+  return yield* Cloudflare.D1.Database("Database", { name: name(), migrations: "./migrations" }).pipe(
+    Alchemy.RemovalPolicy.protect(protectProduction),
+  );
 });
 
 export const App = Cloudflare.Website.Vinext(
@@ -48,18 +56,23 @@ export const App = Cloudflare.Website.Vinext(
       workersDev: !production,
       dev: { port: 3000 },
       observability: {
+        enabled: true,
         logs: { enabled: true, invocationLogs: true },
         traces: { enabled: true },
         issues: { enabled: true },
       },
       env: {
         BETTER_AUTH_SECRET: secret("BETTER_AUTH_SECRET"),
-        BETTER_AUTH_URL: secret("BETTER_AUTH_URL"),
+        // Production keeps its custom domain and never resolves to `workers.dev`. Every other stage uses the URL the
+        // Worker is served at, which is `workers.dev` when deployed and the local server under `alchemy dev`.
+        BETTER_AUTH_URL: production ? `https://${domain}` : Cloudflare.Worker.URL,
         OPENROUTER_API_KEY: secret("OPENROUTER_API_KEY"),
         OPENROUTER_MODEL: secret("OPENROUTER_MODEL"),
         OPENROUTER_REFERER: secret("OPENROUTER_REFERER"),
         OPENROUTER_TITLE: secret("OPENROUTER_TITLE"),
 
+        // Caps each signed-in user's chat requests, since every one spends OpenRouter credits.
+        CHAT_LIMIT: Cloudflare.RateLimit("CHAT_LIMIT", { namespaceId: 1500, simple: { limit: 10, period: 60 } }),
         DATABASE: yield* Database,
       },
     };
@@ -96,7 +109,9 @@ export default Alchemy.Stack(
           ),
   },
   Effect.gen(function* () {
-    const app = yield* App;
+    // Protecting the Worker also covers its `VINEXT_KV_CACHE` namespace and, since a Worker can hold Durable Object
+    // data, refuses deletes in production.
+    const app = yield* App.pipe(Alchemy.RemovalPolicy.protect(protectProduction));
     return { url: app.url };
   }),
 );

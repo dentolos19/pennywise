@@ -5,6 +5,7 @@
 | Command                           | Action                                                               |
 | --------------------------------- | -------------------------------------------------------------------- |
 | `just plan`                       | Preview the changes `just deploy` would make, with the same options. |
+| `just drift`                      | Report changes made outside Alchemy to the stage's resources.        |
 | `just deploy`                     | Deploy the `production` stage with Infisical's `prod` secrets.       |
 | `just environment=staging deploy` | Deploy a separate `staging` stage with Infisical's `dev` secrets.    |
 | `just environment=<name> destroy` | Delete every resource of a stage. Without `environment`, it refuses. |
@@ -17,15 +18,27 @@ Deployed stages keep their state in Cloudflare, in the `pennywise-state` Worker,
 
 ## Secrets
 
-Application secrets live in the `pennywise` project in [Infisical](https://infisical.com): the `production` stage reads the `prod` environment, and every other stage reads `dev` unless a local `.env` exists. `production` never reads `.env`. The Worker reads `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and the `OPENROUTER_*` keys listed in [`.env.template`](../../.env.template). Add any new key to the Worker's `env` in `alchemy.run.ts`, to `.env.template`, and to both Infisical environments.
+Application secrets live in the `pennywise` project in [Infisical](https://infisical.com): the `production` stage reads the `prod` environment, and every other stage reads `dev` unless a local `.env` exists. `production` never reads `.env`. The Worker reads `BETTER_AUTH_SECRET` and the `OPENROUTER_*` keys listed in [`.env.template`](../../.env.template). Add any new key to the Worker's `env` in `alchemy.run.ts`, to `.env.template`, and to both Infisical environments.
 
-`BETTER_AUTH_URL` is the stage's public URL. Set it in a stage's secrets before signing in on that stage, since the `dev` value points at `http://localhost:3000`.
+`BETTER_AUTH_URL` is not a secret. `production` sets it to `https://pennywise.dennise.me`, and every other stage takes the URL its Worker is served at, which is the `workers.dev` URL when deployed and the local server under `just start`, so a test stage can sign in without any setup.
+
+## Protection
+
+In `production`, the database and the Worker, with its `VINEXT_KV_CACHE` namespace, are protected: a plan that would replace or delete them fails before anything is applied, including `just environment=production destroy`. To replace or delete one on purpose, deploy it without `protect` in `alchemy.run.ts` first. Other stages stay unprotected.
+
+## Chat Limit
+
+`/api/chat` allows each signed-in user 10 requests a minute through the `CHAT_LIMIT` Rate Limit binding and answers `429` beyond that. Cloudflare counts per location, so the limit is approximate.
 
 Supply `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, and `ALCHEMY_PASSWORD` through the process environment. Locally, connect a machine identity once with `bunx alchemy profile edit --add Infisical`, or export an `INFISICAL_TOKEN`.
 
 ## Automatic Deployment
 
-A push to `main` runs the [Alchemy Deployment workflow](../../.github/workflows/deploy.yml) after the [Quality Gate](../../.github/workflows/test.yml) passes. It uses the GitHub `Production` environment, sets the deployment credentials from repository secrets, logs into Infisical with its OIDC token through the machine identity in `INFISICAL_IDENTITY_ID`, and runs `just deploy --yes`, since a push to `main` approves the plan printed in the log. A manual run deploys the selected branch, but the Infisical identity trusts only `main`, so a manual run from another branch fails before deploying.
+A push to `main` runs the [Alchemy Deployment workflow](../../.github/workflows/deploy.yml) after the [Quality Gate](../../.github/workflows/test.yml) passes. It uses the GitHub `Production` environment, sets the deployment credentials from repository secrets, logs into Infisical with its OIDC token through the machine identity in `INFISICAL_IDENTITY_ID`, and runs `just deploy --yes`, since a push to `main` approves the plan printed in the log. A second push waits for the running deployment instead of cancelling it. A manual run deploys the selected branch, but the Infisical identity trusts only `main`, so a manual run from another branch fails before deploying.
+
+## Drift Check
+
+The [Alchemy Drift workflow](../../.github/workflows/drift.yml) runs `just drift` for `production` every Monday at 01:00 UTC and on demand. It never repairs: the job fails with exit code 2 when someone changed a resource outside Alchemy, and with 3 when an interrupted deploy left one unchecked, so GitHub emails the owner. Review the printed plan, then fix the dashboard edit or run `just deploy`. Do not pass `--yes` or `--repair` to `just drift`, since both repair what they find.
 
 ## Data
 
