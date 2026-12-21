@@ -14,6 +14,7 @@ const workerName = "pennywise";
 const productionStage = "production";
 const infisicalProject = "pennywise";
 const domain = "pennywise.dennise.me";
+const displayName = "Pennywise";
 
 /**
  * Derives every resource name from `workerName`: the app Worker is `pennywise-app` and the database `pennywise`. Every
@@ -47,6 +48,10 @@ export const App = Cloudflare.Website.Vinext(
     const { stage } = yield* Stack;
     const name = yield* names;
     const production = stage === productionStage;
+    const development = process.env.ALCHEMY_DEV === "true";
+    // Production keeps its custom domain and never resolves to `workers.dev`. Every other stage uses the URL the
+    // Worker is served at, which is `workers.dev` when deployed and the local server under `alchemy dev`.
+    const url = production ? `https://${domain}` : Cloudflare.Worker.URL;
     return {
       name: name("app"),
       main: "./src/server.ts",
@@ -63,13 +68,12 @@ export const App = Cloudflare.Website.Vinext(
       },
       env: {
         BETTER_AUTH_SECRET: secret("BETTER_AUTH_SECRET"),
-        // Production keeps its custom domain and never resolves to `workers.dev`. Every other stage uses the URL the
-        // Worker is served at, which is `workers.dev` when deployed and the local server under `alchemy dev`.
-        BETTER_AUTH_URL: production ? `https://${domain}` : Cloudflare.Worker.URL,
+        BETTER_AUTH_URL: url,
         OPENROUTER_API_KEY: secret("OPENROUTER_API_KEY"),
         OPENROUTER_MODEL: secret("OPENROUTER_MODEL"),
-        OPENROUTER_REFERER: secret("OPENROUTER_REFERER"),
-        OPENROUTER_TITLE: secret("OPENROUTER_TITLE"),
+        // OpenRouter attributes requests to the app's URL and name, marking every stage other than production.
+        OPENROUTER_REFERER: url,
+        OPENROUTER_TITLE: production ? displayName : `${displayName} (${development ? "Development" : "Preview"})`,
 
         // Caps each signed-in user's chat requests, since every one spends OpenRouter credits.
         CHAT_LIMIT: Cloudflare.RateLimit("CHAT_LIMIT", { namespaceId: 1500, simple: { limit: 10, period: 60 } }),

@@ -18,9 +18,9 @@ Deployed stages keep their state in Cloudflare, in the `pennywise-state` Worker,
 
 ## Secrets
 
-Application secrets live in the `pennywise` project in [Infisical](https://infisical.com): the `production` stage reads the `prod` environment, and every other stage reads `dev` unless a local `.env` exists. `production` never reads `.env`. The Worker reads `BETTER_AUTH_SECRET` and the `OPENROUTER_*` keys listed in [`.env.template`](../../.env.template). Add any new key to the Worker's `env` in `alchemy.run.ts`, to `.env.template`, and to both Infisical environments.
+Application secrets live in the `pennywise` project in [Infisical](https://infisical.com): the `production` stage reads the `prod` environment, and every other stage reads `dev` unless a local `.env` exists. `production` never reads `.env`. The Worker reads `BETTER_AUTH_SECRET`, `OPENROUTER_API_KEY`, and `OPENROUTER_MODEL`, listed in [`.env.template`](../../.env.template). Add any new key to the Worker's `env` in `alchemy.run.ts`, to `.env.template`, and to both Infisical environments.
 
-`BETTER_AUTH_URL` is not a secret. `production` sets it to `https://pennywise.dennise.me`, and every other stage takes the URL its Worker is served at, which is the `workers.dev` URL when deployed and the local server under `just start`, so a test stage can sign in without any setup.
+`BETTER_AUTH_URL`, `OPENROUTER_REFERER`, and `OPENROUTER_TITLE` are not secrets; `alchemy.run.ts` derives them from the stage. The two URLs are `https://pennywise.dennise.me` in `production`, and every other stage takes the URL its Worker is served at, which is the `workers.dev` URL when deployed and the local server under `just start`, so a test stage can sign in without any setup. The title is `Pennywise` in `production`, `Pennywise (Development)` under `just start`, and `Pennywise (Preview)` on any other deployed stage.
 
 ## Protection
 
