@@ -52,6 +52,7 @@ export default function ToastProvider(props: { children: React.ReactNode }) {
         open={state.open}
         autoHideDuration={5000}
         onClose={handleClose}
+        sx={{ bottom: { xs: 36, sm: 52 } }}
         slotProps={{
           transition: { onExited: handleExited },
         }}

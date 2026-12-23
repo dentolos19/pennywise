@@ -23,6 +23,7 @@
 - The public landing page lives in `src/routes/(public)/`, and signed-in pages live in `src/routes/(platform)/` inside [`src/components/app-shell.tsx`](src/components/app-shell.tsx).
 - The shell has a top app bar with the user's points, a permanent 200 pixel navigation drawer from the `sm` breakpoint, and a temporary drawer opened from a menu button on small screens.
 - Content columns are centered with responsive widths, such as `mx-auto w-[90%] md:w-[60%] lg:w-[40%]`, and creation actions use a fixed `Fab` in the bottom right corner.
+- Every page ends with a slim notice that the app is a concept, not for use in real situations. [`src/components/concept-notice.tsx`](src/components/concept-notice.tsx) stays fixed at the bottom of the screen, so anything pinned there or sized to the screen subtracts `--concept-notice-height`.
 
 ## Components
 

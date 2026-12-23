@@ -7,8 +7,26 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @plugin "@tailwindcss/typography";
 
+/* The concept notice stays on screen, so the page leaves room for it. */
+:root {
+  --concept-notice-height: 1.75rem;
+}
+
 body {
-  height: 100dvh;
+  height: calc(100dvh - var(--concept-notice-height));
+}
+
+/* A page taller than the screen scrolls its last line clear of the notice. */
+main {
+  position: relative;
+}
+
+main::after {
+  content: "";
+  width: 1px;
+  height: var(--concept-notice-height);
+  position: absolute;
+  top: 100%;
 }
 
 @layer components {

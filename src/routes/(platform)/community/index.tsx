@@ -69,7 +69,9 @@ function Page() {
       </Stack>
       <FabLink
         aria-label={"Create post"}
-        className={"fixed right-4 bottom-4 md:right-8 md:bottom-8"}
+        className={
+          "fixed right-4 bottom-[calc(1rem+var(--concept-notice-height))] md:right-8 md:bottom-[calc(2rem+var(--concept-notice-height))]"
+        }
         to={"/community/post"}
       >
         <AddIcon />
