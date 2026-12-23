@@ -28,18 +28,18 @@ export default function ShopItem(props: { name: string; description?: string; po
       <Form className={"flex h-full flex-col"} onSubmit={handleRedeem}>
         {(pending) => (
           <>
-            <CardMedia className={"h-[150px]"} image={props.imageUrl} />
+            <CardMedia className={"h-[150px]"} image={props.imageUrl} role={"presentation"} />
             <CardContent className={"flex-1"}>
-              <Typography className={"text-2xl"} gutterBottom>
+              <Typography className={"text-2xl"} component={"h2"} gutterBottom>
                 {props.name}
               </Typography>
               <Typography color={"textSecondary"}>{props.description}</Typography>
             </CardContent>
             <CardActions>
-              <Button type={"submit"} loading={pending}>
+              <Button aria-label={`Redeem ${props.name}`} type={"submit"} loading={pending}>
                 Redeem
               </Button>
-              <Chip label={`${props.points} points`} />
+              <Chip label={`${props.points} Points`} />
             </CardActions>
           </>
         )}

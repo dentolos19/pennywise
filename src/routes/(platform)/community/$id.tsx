@@ -1,15 +1,16 @@
-import { Box, Button, Paper, TextField, Typography } from "@mui/material";
+import { Button } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
-import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
 import Loading from "#/components/loading";
 import NotFound from "#/components/not-found";
-import Form from "#/components/ui/form";
+import ConfirmDialog from "#/components/ui/confirm-dialog";
 import MessageView from "#/components/views/message-view";
 import { deletePostAction, getPostAction, updatePostAction } from "#/lib/functions/posts";
 import type { Post } from "#/lib/posts";
+
+import PostForm from "./-components/post-form";
 
 export const Route = createFileRoute("/(platform)/community/$id")({
   component: Page,
@@ -19,11 +20,11 @@ function Page() {
   const { id } = Route.useParams();
 
   const navigate = useNavigate();
-  const auth = useAuth();
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [post, setPost] = useState<Post | undefined>();
 
@@ -57,70 +58,40 @@ function Page() {
     );
   if (!post) return <NotFound />;
 
-  const handleSave = async (data: FormData) => {
-    if (!auth.user) return;
-
+  const handleSave = async (content: string) => {
     try {
-      const content = data.get("content");
-      if (typeof content !== "string" || !content.trim()) throw new Error("Post content is required.");
       await updatePostAction({ data: { id, content } });
-      toast.show({ message: "Your post has been updated!", severity: "success" });
+      toast.show({ message: "Your post has been updated.", severity: "success" });
       void navigate({ to: "/community" });
-    } catch (err) {
-      console.error(err);
-      toast.show({ message: "Unable to update your post! Please try again later.", severity: "error" });
+    } catch {
+      toast.show({ message: "Unable to update your post. Please try again.", severity: "error" });
     }
   };
 
   const handleDelete = async () => {
-    if (!auth.user) return;
     try {
       await deletePostAction({ data: id });
-      toast.show({ message: "Your post has been deleted!", severity: "success" });
+      toast.show({ message: "Your post has been deleted.", severity: "success" });
       void navigate({ to: "/community" });
-    } catch (err) {
-      console.error(err);
-      toast.show({ message: "Unable to delete your post! Please try again later.", severity: "error" });
+    } catch {
+      toast.show({ message: "Unable to delete your post. Please try again.", severity: "error" });
     }
   };
 
-  const handleCancel = () => {
-    void navigate({ to: "/community" });
-  };
-
   return (
-    <Box className={"grid h-full place-items-center"}>
-      <Paper className={"w-96 p-8"} variant={"outlined"}>
-        <Form className={"flex flex-col gap-4"} onSubmit={handleSave}>
-          {(pending) => (
-            <>
-              <Typography className={"text-center text-2xl font-bold"}>Edit Post</Typography>
-              <Box className={"flex flex-col gap-2"}>
-                <TextField
-                  type={"text"}
-                  name={"content"}
-                  placeholder={"Content"}
-                  defaultValue={post.content}
-                  hiddenLabel
-                  multiline
-                  required
-                />
-              </Box>
-              <Box className={"flex flex-col gap-2"}>
-                <Button variant={"contained"} color={"primary"} type={"submit"} loading={pending}>
-                  Save
-                </Button>
-                <Button variant={"contained"} color={"error"} onClick={handleDelete}>
-                  Delete
-                </Button>
-                <Button variant={"outlined"} color={"secondary"} onClick={handleCancel}>
-                  Cancel
-                </Button>
-              </Box>
-            </>
-          )}
-        </Form>
-      </Paper>
-    </Box>
+    <>
+      <PostForm title={"Edit Post"} submitLabel={"Save Changes"} content={post.content} onSubmit={handleSave}>
+        <Button variant={"outlined"} color={"error"} onClick={() => setDeleting(true)}>
+          Delete
+        </Button>
+      </PostForm>
+      <ConfirmDialog
+        open={deleting}
+        title={"Delete Post?"}
+        message={"Your post will be removed from the community. This cannot be undone."}
+        onConfirm={handleDelete}
+        onClose={() => setDeleting(false)}
+      />
+    </>
   );
 }

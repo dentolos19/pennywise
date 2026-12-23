@@ -84,15 +84,15 @@ function Quiz({ lesson }: { lesson: (typeof lessons)[number] }) {
 
   if (phase === "start")
     return (
-      <Box className={"grid h-full place-items-center"}>
+      <Box className={"grid h-full place-items-center py-4"}>
         <Paper className={"w-[90%] p-8 md:w-[80%] lg:w-[60%] xl:w-[40%]"} variant={"outlined"}>
           <Box className={"flex flex-col gap-4 text-center"}>
             <Box>
-              <Typography className={"text-4xl font-bold"} gutterBottom>
+              <Typography className={"text-4xl font-bold"} component={"h1"} gutterBottom>
                 {lesson.name}
               </Typography>
               <Typography color={"textSecondary"}>{lesson.description}</Typography>
-              <Chip className={"mt-4"} label={`${lesson.points} points`} />
+              <Chip className={"mt-4"} label={`${lesson.points} Points`} />
             </Box>
             <Button variant={"contained"} color={"primary"} onClick={() => setPhase("questions")}>
               Begin
@@ -104,11 +104,11 @@ function Quiz({ lesson }: { lesson: (typeof lessons)[number] }) {
 
   if (phase === "end" && correctAnswers === lesson.questions.length)
     return (
-      <Box className={"grid h-full place-items-center"}>
+      <Box className={"grid h-full place-items-center py-4"}>
         <Paper className={"w-[90%] p-8 md:w-[80%] lg:w-[60%] xl:w-[40%]"} variant={"outlined"}>
           <Box className={"flex flex-col gap-4 text-center"}>
-            <Typography className={"text-4xl font-bold"} gutterBottom>
-              You've passed!
+            <Typography className={"text-4xl font-bold"} component={"h1"} gutterBottom>
+              You Passed!
             </Typography>
             <Typography color={"textSecondary"}>
               {rewardStatus === "awarded"
@@ -131,19 +131,19 @@ function Quiz({ lesson }: { lesson: (typeof lessons)[number] }) {
     );
   else if (phase === "end")
     return (
-      <Box className={"grid h-full place-items-center"}>
+      <Box className={"grid h-full place-items-center py-4"}>
         <Paper className={"w-[90%] p-8 md:w-[80%] lg:w-[60%] xl:w-[40%]"} variant={"outlined"}>
           <Box className={"flex flex-col gap-4 text-center"}>
             <Box>
-              <Typography className={"text-4xl font-bold"} gutterBottom>
-                You've failed!
+              <Typography className={"text-4xl font-bold"} component={"h1"} gutterBottom>
+                Not Quite!
               </Typography>
               <Typography color={"textSecondary"}>Keep going! You can always try again.</Typography>
             </Box>
             <Button variant={"contained"} color={"primary"} onClick={handleReset}>
               Try Again
             </Button>
-            <ButtonLink variant={"contained"} color={"secondary"} to={"/app"}>
+            <ButtonLink variant={"outlined"} color={"secondary"} to={"/app"}>
               Home
             </ButtonLink>
           </Box>
@@ -153,10 +153,13 @@ function Quiz({ lesson }: { lesson: (typeof lessons)[number] }) {
 
   if (phase === "questions")
     return (
-      <Box className={"grid h-full place-items-center"}>
+      <Box className={"grid h-full place-items-center py-4"}>
         <Paper className={"w-[90%] p-8 md:w-[80%] lg:w-[60%] xl:w-[40%]"} variant={"outlined"}>
           <Box className={"flex flex-col gap-4"}>
-            <Typography className={"text-center text-2xl font-bold"}>
+            <Typography className={"text-sm"} color={"textSecondary"} align={"center"}>
+              Question {questionIndex + 1} of {lesson.questions.length}
+            </Typography>
+            <Typography className={"text-center text-2xl font-bold"} component={"h1"}>
               {lesson.questions[questionIndex].statement}
             </Typography>
             <Box className={"flex flex-col gap-2"}>

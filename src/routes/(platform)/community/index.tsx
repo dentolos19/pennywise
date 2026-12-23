@@ -1,9 +1,8 @@
 import AddIcon from "@mui/icons-material/Add";
-import { Box, Stack, Typography } from "@mui/material";
+import { Box, Card, CardContent, CardHeader, Skeleton, Stack, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 
-import Loading from "#/components/loading";
 import { FabLink } from "#/components/ui/links";
 import MessageView from "#/components/views/message-view";
 import { getPostsWithUsersAction } from "#/lib/functions/posts";
@@ -31,7 +30,6 @@ function Page() {
 
   useEffect(load, [load]);
 
-  if (loading) return <Loading />;
   if (loadError)
     return (
       <MessageView title={"Unable to Load Posts"} message={"Check your connection and try again."} onRetry={load} />
@@ -39,9 +37,27 @@ function Page() {
 
   return (
     <Box>
-      <Stack className={"mx-auto w-[90%] py-4 md:w-[60%] lg:w-[40%]"} spacing={1}>
-        {posts.length === 0 && (
-          <Typography className={"mt-16 text-center"}>Get started by creating a new post!</Typography>
+      <Stack aria-busy={loading} className={"mx-auto w-[90%] pt-4 pb-24 md:w-[60%] lg:w-[40%]"} spacing={1}>
+        <Typography className={"sr-only"} component={"h1"}>
+          Community
+        </Typography>
+        {loading &&
+          [0, 1, 2].map((index) => (
+            <Card key={index} aria-hidden>
+              <CardHeader
+                avatar={<Skeleton variant={"circular"} width={40} height={40} />}
+                title={<Skeleton width={"40%"} />}
+                subheader={<Skeleton width={"30%"} />}
+              />
+              <CardContent>
+                <Skeleton />
+              </CardContent>
+            </Card>
+          ))}
+        {!loading && posts.length === 0 && (
+          <Typography className={"mt-16 text-center"}>
+            No posts yet. Select the add button to share the first one.
+          </Typography>
         )}
         {posts.map((post) => (
           <PostItem
@@ -51,7 +67,11 @@ function Page() {
           />
         ))}
       </Stack>
-      <FabLink className={"fixed right-4 bottom-4 md:right-8 md:bottom-8"} to={"/community/post"}>
+      <FabLink
+        aria-label={"Create post"}
+        className={"fixed right-4 bottom-4 md:right-8 md:bottom-8"}
+        to={"/community/post"}
+      >
         <AddIcon />
       </FabLink>
     </Box>

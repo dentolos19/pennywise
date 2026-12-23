@@ -1,10 +1,10 @@
-import { Box, Button, ButtonGroup, Paper, TextField, Typography } from "@mui/material";
+import { Box, Button, Paper, TextField, Typography } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
 import Form from "#/components/ui/form";
-import MissingParametersView from "#/components/views/missing-parameters-view";
+import { ButtonLink } from "#/components/ui/links";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/(platform)/profile/settings")({
@@ -17,7 +17,7 @@ function Page() {
   const toast = useToast();
 
   const { user } = auth;
-  if (!user) return <MissingParametersView />;
+  if (!user) return null;
 
   const handleSave = async (data: FormData) => {
     try {
@@ -30,24 +30,22 @@ function Page() {
       });
       if (error) throw error;
       await auth.refresh();
-      toast.show({ message: "Your settings has been saved!", severity: "success" });
+      toast.show({ message: "Your settings have been saved.", severity: "success" });
       void navigate({ to: "/profile" });
     } catch {
-      toast.show({ message: "Failed to save settings! Please try again later.", severity: "error" });
+      toast.show({ message: "Unable to save your settings. Please try again.", severity: "error" });
     }
   };
 
-  const handleCancel = () => {
-    void navigate({ to: "/profile" });
-  };
-
   return (
-    <Box className={"grid h-full place-items-center"}>
-      <Paper className={"w-96 p-8"} variant={"elevation"}>
+    <Box className={"grid h-full place-items-center p-4"}>
+      <Paper className={"w-full max-w-96 p-8"} variant={"elevation"}>
         <Form className={"flex flex-col gap-4"} onSubmit={handleSave}>
           {(pending) => (
             <>
-              <Typography className={"text-center text-2xl font-bold"}>Settings</Typography>
+              <Typography className={"text-center text-2xl font-bold"} component={"h1"}>
+                Settings
+              </Typography>
               <Box className={"flex flex-col gap-2"}>
                 <TextField
                   variant={"filled"}
@@ -55,6 +53,7 @@ function Page() {
                   type={"text"}
                   name={"name"}
                   label={"Name"}
+                  autoComplete={"name"}
                   defaultValue={user.name}
                   required
                 />
@@ -73,19 +72,19 @@ function Page() {
                   type={"email"}
                   name={"email"}
                   label={"Email"}
+                  helperText={"Your email cannot be changed."}
                   value={user.email}
-                  required
                   disabled
                 />
               </Box>
-              <ButtonGroup className={"[&>*]:flex-1"}>
-                <Button variant={"contained"} color={"info"} type={"submit"} loading={pending}>
-                  Save
+              <Box className={"flex flex-col gap-2"}>
+                <Button variant={"contained"} type={"submit"} loading={pending}>
+                  Save Changes
                 </Button>
-                <Button variant={"contained"} color={"error"} type={"button"} onClick={handleCancel}>
+                <ButtonLink variant={"outlined"} color={"secondary"} to={"/profile"}>
                   Cancel
-                </Button>
-              </ButtonGroup>
+                </ButtonLink>
+              </Box>
             </>
           )}
         </Form>

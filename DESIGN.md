@@ -9,12 +9,12 @@
 ## Styling
 
 - Use MUI components for structure and controls, and Tailwind CSS utility classes through `className` for layout, spacing, sizing, and text size.
-- [`src/styles.css`](src/styles.css) imports the Tailwind theme, preflight, and utility layers with the Typography plugin.
+- [`src/styles.css`](src/styles.css) orders the CSS layers so that Tailwind utilities override MUI's styles, and imports the Typography plugin. Write arbitrary grid values with underscores, such as `grid-rows-[auto_1fr]`.
 - Combine conditional classes with `cn` from [`src/lib/utils.ts`](src/lib/utils.ts).
 
 ## Tokens
 
-- [`src/theme.ts`](src/theme.ts) defines a dark MUI palette with default MUI colors and radius.
+- [`src/theme.ts`](src/theme.ts) defines a dark MUI palette with default MUI colors and radius, text colors that meet WCAG AA on filled controls, and controls of at least 40 pixels. Use its palette tokens instead of colors from `@mui/material/colors`.
 - Typography uses Roboto at weights 300, 400, 500, and 700, bundled from `@fontsource-variable/roboto`.
 - No custom Tailwind theme tokens are defined.
 
@@ -28,6 +28,14 @@
 
 - Put shared views, such as the login and message views, in `src/components/views/`. The router's loading, error, and not found states are in `src/components/`.
 - Put React contexts in `src/components/contexts/`. Show feedback with the toast context, which renders an MUI `Snackbar` with an `Alert`.
-- Build forms with [`src/components/ui/form.tsx`](src/components/ui/form.tsx), which passes the pending state to the submit button's `loading` prop and keeps the fields when saving fails.
+- Build forms with [`src/components/ui/form.tsx`](src/components/ui/form.tsx), which passes the pending state to the submit button's `loading` prop and keeps the fields when saving fails. Give every field a `label`, and cards that hold a form `w-full max-w-96`.
+- Ask before deleting with [`src/components/ui/confirm-dialog.tsx`](src/components/ui/confirm-dialog.tsx).
 - Put route-only components in a `-components/` folder next to the route. Link with the router-aware components in [`src/components/ui/links.tsx`](src/components/ui/links.tsx).
+- Lists show `Skeleton` items while loading, say what to do when empty, and show the message view with `onRetry` when loading fails.
+- Give every page one `h1`, visually hidden with `sr-only` when the page shows no title, and every icon button an `aria-label`.
 - Static images live in `public/assets/`.
+
+## Wording
+
+- Use Title Case for headings, buttons, and labels, and full sentences with periods for messages.
+- Name actions the same everywhere: `Sign In`, `Sign Up`, `Sign Out`, `Save Changes`, `Delete`, `Cancel`, and `Try Again`.

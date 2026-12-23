@@ -12,6 +12,9 @@ export const Route = createFileRoute("/(platform)/shop/")({
 function Page() {
   return (
     <Box className={"p-4"}>
+      <Typography className={"sr-only"} component={"h1"}>
+        Shop
+      </Typography>
       <Typography className={"mb-4"}>Demo rewards deduct points only; no item or email will be delivered.</Typography>
       <Box className={"grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3"}>
         {items.map((item) => (

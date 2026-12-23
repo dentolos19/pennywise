@@ -1,4 +1,4 @@
-import { Box, Tab, Tabs } from "@mui/material";
+import { Box, Tab, Tabs, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { type SyntheticEvent, useState } from "react";
 
@@ -18,6 +18,9 @@ function Page() {
 
   return (
     <Box>
+      <Typography className={"sr-only"} component={"h1"}>
+        Learn
+      </Typography>
       <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
         <Tabs value={tab} variant={"fullWidth"} onChange={handleChange} aria-label="Learning Resources">
           <Tab id="lessons-tab" aria-controls="lessons-panel" label={"Lessons"} value={"lessons"} />

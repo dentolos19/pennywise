@@ -1,4 +1,5 @@
-@layer theme, tailwind, components, utilities;
+/* Utilities come after `mui`, which holds every MUI style, so a class on an MUI component takes effect. */
+@layer theme, tailwind, mui, components, utilities;
 
 @import "@fontsource-variable/roboto";
 @import "tailwindcss/theme.css" layer(theme);
@@ -8,4 +9,27 @@
 
 body {
   height: 100dvh;
+}
+
+@layer components {
+  :is(a, button, [role="button"], [role="tab"]):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .MuiCardActionArea-root:focus-visible,
+  .MuiListItemButton-root:focus-visible,
+  .MuiTab-root:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not([role="progressbar"], [role="progressbar"] *),
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

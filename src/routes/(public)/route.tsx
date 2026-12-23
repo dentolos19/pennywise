@@ -13,7 +13,7 @@ function Layout() {
       <AppBar>
         <Toolbar>
           <Box>
-            <img className={"h-[40px]"} src={"/title.png"} alt={"Title"} />
+            <img className={"h-[40px]"} src={"/title.png"} alt={"Pennywise"} />
           </Box>
           <Box className={"flex-1"} />
           <Box>
@@ -24,7 +24,7 @@ function Layout() {
         </Toolbar>
       </AppBar>
       <Toolbar />
-      <Box className={"flex-1"}>
+      <Box className={"flex-1"} component={"main"}>
         <Outlet />
       </Box>
     </Box>

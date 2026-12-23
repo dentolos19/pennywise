@@ -1,10 +1,9 @@
-import { Box, Button, Paper, TextField, Typography } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
-import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
-import Form from "#/components/ui/form";
 import { createPostAction } from "#/lib/functions/posts";
+
+import PostForm from "./-components/post-form";
 
 export const Route = createFileRoute("/(platform)/community/post")({
   component: Page,
@@ -12,50 +11,17 @@ export const Route = createFileRoute("/(platform)/community/post")({
 
 function Page() {
   const navigate = useNavigate();
-  const auth = useAuth();
   const toast = useToast();
 
-  const handlePost = async (data: FormData) => {
-    if (!auth.user) return;
-
+  const handlePost = async (content: string) => {
     try {
-      const content = data.get("content");
-      if (typeof content !== "string" || !content.trim()) throw new Error("Post content is required.");
       await createPostAction({ data: { content } });
-      toast.show({ message: "Your post has been created!", severity: "success" });
+      toast.show({ message: "Your post has been created.", severity: "success" });
       void navigate({ to: "/community" });
-    } catch (err) {
-      console.error(err);
-      toast.show({ message: "Unable to create your post! Please try again later.", severity: "error" });
+    } catch {
+      toast.show({ message: "Unable to create your post. Please try again.", severity: "error" });
     }
   };
 
-  const handleCancel = () => {
-    void navigate({ to: "/community" });
-  };
-
-  return (
-    <Box className={"grid h-full place-items-center"}>
-      <Paper className={"w-96 p-8"} variant={"outlined"}>
-        <Form className={"flex flex-col gap-4"} onSubmit={handlePost}>
-          {(pending) => (
-            <>
-              <Typography className={"text-center text-2xl font-bold"}>Create Post</Typography>
-              <Box className={"flex flex-col gap-2"}>
-                <TextField type={"text"} name={"content"} placeholder={"Content"} hiddenLabel multiline required />
-              </Box>
-              <Box className={"flex flex-col gap-2"}>
-                <Button variant={"contained"} color={"primary"} type={"submit"} loading={pending}>
-                  Post
-                </Button>
-                <Button variant={"outlined"} color={"secondary"} onClick={handleCancel}>
-                  Cancel
-                </Button>
-              </Box>
-            </>
-          )}
-        </Form>
-      </Paper>
-    </Box>
-  );
+  return <PostForm title={"Create Post"} submitLabel={"Post"} onSubmit={handlePost} />;
 }

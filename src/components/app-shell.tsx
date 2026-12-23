@@ -79,6 +79,8 @@ export default function AppShell(props: { children: ReactNode }) {
     );
   if (!auth.user) return <LoginView />;
 
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
   const handleNavigate = (href: (typeof links)[number]["href"]) => {
     setOpen(false);
     void navigate({ to: href });
@@ -91,6 +93,7 @@ export default function AppShell(props: { children: ReactNode }) {
           <Box>
             <Tooltip title={"Menu"} placement={"right"}>
               <IconButton
+                aria-label={"Open menu"}
                 className={"mr-1"}
                 sx={{
                   display: { xs: "block", sm: "none" },
@@ -107,7 +110,7 @@ export default function AppShell(props: { children: ReactNode }) {
               }}
               to={"/"}
             >
-              <img className={"h-[40px]"} src={"/title.png"} alt={"Title"} />
+              <img className={"h-[40px]"} src={"/title.png"} alt={"Pennywise"} />
             </Box>
           </Box>
           <Box className={"flex-1"} />
@@ -117,16 +120,16 @@ export default function AppShell(props: { children: ReactNode }) {
         </Toolbar>
       </AppBar>
       <Drawer
-        className={"z-10 w-[200px] [&>.MuiDrawer-paper]:w-[200px]"}
+        className={"z-10 w-[200px] shrink-0 [&>.MuiDrawer-paper]:w-[200px]"}
         sx={{ display: { xs: "none", sm: "block" } }}
         variant={"permanent"}
       >
         <Toolbar />
-        <Box>
+        <Box component={"nav"} aria-label={"Main"}>
           <List>
             {links.map((link) => (
               <ListItem key={link.label} disablePadding>
-                <ListItemButtonLink to={link.href} selected={link.href === pathname}>
+                <ListItemButtonLink to={link.href} selected={isCurrent(link.href)}>
                   <ListItemIcon>{link.icon}</ListItemIcon>
                   <ListItemText primary={link.label} />
                 </ListItemButtonLink>
@@ -136,16 +139,16 @@ export default function AppShell(props: { children: ReactNode }) {
         </Box>
       </Drawer>
       <Drawer
-        className={"w-[200px] [&>.MuiDrawer-paper]:w-[200px]"}
+        className={"[&>.MuiDrawer-paper]:w-[200px]"}
         sx={{ display: { xs: "block", sm: "none" } }}
         variant={"temporary"}
         open={open}
         onClose={() => setOpen(false)}
       >
-        <List>
+        <List component={"nav"} aria-label={"Main"}>
           {links.map((link) => (
-            <ListItem key={link.label} disablePadding>
-              <ListItemButton onClick={() => handleNavigate(link.href)} selected={link.href === pathname}>
+            <ListItem key={link.label} component={"div"} disablePadding>
+              <ListItemButton onClick={() => handleNavigate(link.href)} selected={isCurrent(link.href)}>
                 <ListItemIcon>{link.icon}</ListItemIcon>
                 <ListItemText primary={link.label} />
               </ListItemButton>
@@ -153,9 +156,11 @@ export default function AppShell(props: { children: ReactNode }) {
           ))}
         </List>
       </Drawer>
-      <Box className={"grid flex-1 grid-rows-[auto,1fr]"}>
+      <Box className={"grid min-w-0 flex-1 grid-rows-[auto_1fr]"}>
         <Toolbar />
-        {props.children}
+        <Box className={"min-w-0"} component={"main"}>
+          {props.children}
+        </Box>
       </Box>
     </Box>
   );

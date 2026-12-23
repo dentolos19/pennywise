@@ -11,18 +11,18 @@ export default function LessonItem(props: {
 }) {
   return (
     <Card className={"flex flex-col"}>
-      <CardMedia className={"h-[150px]"} image={props.imageUrl} />
+      <CardMedia className={"h-[150px]"} image={props.imageUrl} role={"presentation"} />
       <CardContent className={"flex-1"}>
-        <Typography className={"text-2xl"} gutterBottom>
+        <Typography className={"text-2xl"} component={"h2"} gutterBottom>
           {props.name}
         </Typography>
         <Typography color={"textSecondary"}>{props.description}</Typography>
       </CardContent>
       <CardActions>
-        <ButtonLink to={"/learn/$id"} params={{ id: props.id }}>
+        <ButtonLink aria-label={`Start ${props.name}`} to={"/learn/$id"} params={{ id: props.id }}>
           Start
         </ButtonLink>
-        <Chip label={`${props.points} points`} />
+        <Chip label={`${props.points} Points`} />
       </CardActions>
     </Card>
   );
