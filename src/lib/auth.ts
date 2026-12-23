@@ -1,9 +1,17 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { env } from "cloudflare:workers";
 
 import { getDatabase } from "#/lib/database";
 import { account, session, user, verification } from "#/lib/database/schema";
+import { budgetInput, descriptionInput, profileInput } from "#/lib/schemas";
+
+/** Better Auth accepts any string for its own fields, and other users see the name. */
+async function checkProfile(data: Record<string, unknown>) {
+  const { error } = profileInput.safeParse(data);
+  if (error) throw new APIError("BAD_REQUEST", { code: "INVALID_PROFILE", message: "Invalid profile data." });
+}
 
 function createAuth() {
   return betterAuth({
@@ -13,11 +21,18 @@ function createAuth() {
     emailAndPassword: {
       enabled: true,
     },
+    databaseHooks: {
+      user: {
+        create: { before: checkProfile },
+        update: { before: checkProfile },
+      },
+    },
     user: {
       additionalFields: {
         description: {
           type: "string",
           required: false,
+          validator: { input: descriptionInput },
         },
         points: {
           type: "number",
@@ -28,6 +43,7 @@ function createAuth() {
         monthlyBudget: {
           type: "number",
           required: false,
+          validator: { input: budgetInput },
         },
       },
     },

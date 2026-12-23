@@ -90,6 +90,11 @@ test("writes accept only the fields a user may set, so a record cannot be moved 
   expect(() => postInput.parse({ content: "Hello", mediaUrl: "javascript:alert(1)" })).toThrow();
   expect(() => expenseInput.parse({ ...expense, cost: Number.NaN })).toThrow();
   expect(() => expenseInput.parse({ ...expense, date: "soon" })).toThrow();
+  expect(() => expenseInput.parse({ ...expense, date: null })).toThrow();
+  expect(() => expenseInput.parse({ ...expense, date: "9999-12-31T00:00:00.000Z" })).toThrow();
+  expect(() => expenseInput.parse({ ...expense, cost: -6.5 })).toThrow();
+  expect(() => expenseInput.parse({ ...expense, quantity: 0 })).toThrow();
+  expect(() => expenseInput.parse({ ...expense, quantity: 1.5 })).toThrow();
 });
 
 test("a user cannot read, change, or delete another user's records", async () => {

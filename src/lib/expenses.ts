@@ -22,7 +22,11 @@ export async function getExpense(userId: string, expenseId: string): Promise<Exp
 }
 
 export async function getExpenses(userId: string) {
-  return getDatabase().select().from(expense).where(eq(expense.userId, userId)).orderBy(desc(expense.date));
+  return getDatabase()
+    .select()
+    .from(expense)
+    .where(eq(expense.userId, userId))
+    .orderBy(desc(expense.date), desc(expense.createdAt));
 }
 
 export async function updateExpense(userId: string, expenseId: string, data: ExpenseInput) {
