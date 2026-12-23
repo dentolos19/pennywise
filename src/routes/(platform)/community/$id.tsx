@@ -40,8 +40,12 @@ function EditPostPage() {
       await updatePostAction({ data: { id, content } });
       toast.show({ message: "Your post has been updated.", severity: "success" });
       void navigate({ to: "/community" });
-    } catch {
-      toast.show({ message: "Unable to update your post. Please try again.", severity: "error" });
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message.startsWith("Too many ")
+          ? error.message
+          : "Unable to update your post. Please try again.";
+      toast.show({ message, severity: "error" });
     }
   };
 
@@ -50,14 +54,24 @@ function EditPostPage() {
       await deletePostAction({ data: id });
       toast.show({ message: "Your post has been deleted.", severity: "success" });
       void navigate({ to: "/community" });
-    } catch {
-      toast.show({ message: "Unable to delete your post. Please try again.", severity: "error" });
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message.startsWith("Too many ")
+          ? error.message
+          : "Unable to delete your post. Please try again.";
+      toast.show({ message, severity: "error" });
     }
   };
 
   return (
     <>
-      <PostForm title={"Edit Post"} submitLabel={"Save Changes"} content={post.content} onSubmit={handleSave}>
+      <PostForm
+        key={post.id}
+        title={"Edit Post"}
+        submitLabel={"Save Changes"}
+        content={post.content}
+        onSubmit={handleSave}
+      >
         <Button className={"max-sm:w-full sm:ml-auto"} color={"error"} onClick={() => setDeleting(true)}>
           Delete
         </Button>

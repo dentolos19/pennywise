@@ -1,5 +1,5 @@
 import { Alert, Snackbar, type SnackbarCloseReason } from "@mui/material";
-import React, { createContext, type SyntheticEvent, useContext, useState } from "react";
+import React, { createContext, type SyntheticEvent, useContext, useRef, useState } from "react";
 
 type ToastProps = {
   message: string;
@@ -21,6 +21,7 @@ export function useToast() {
 }
 
 export default function ToastProvider(props: { children: React.ReactNode }) {
+  const nextKey = useRef(0);
   const [state, setState] = useState<{
     open: boolean;
     toasts: (ToastProps & { key: number })[];
@@ -29,10 +30,11 @@ export default function ToastProvider(props: { children: React.ReactNode }) {
   const toast = state.toasts[0];
 
   const addToast = (props: ToastProps) => {
+    const key = ++nextKey.current;
     // A newer message closes the one on screen, and shows once that one is gone.
     setState((current) => ({
       open: current.toasts.length === 0,
-      toasts: [...current.toasts, { ...props, key: Date.now() }],
+      toasts: [...current.toasts, { ...props, key }],
     }));
   };
 

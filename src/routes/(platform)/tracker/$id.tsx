@@ -57,7 +57,13 @@ function EditExpensePage() {
 
   return (
     <>
-      <ExpenseForm title={"Edit Expense"} submitLabel={"Save Changes"} expense={expense} onSubmit={handleSave}>
+      <ExpenseForm
+        key={expense.id}
+        title={"Edit Expense"}
+        submitLabel={"Save Changes"}
+        expense={expense}
+        onSubmit={handleSave}
+      >
         <Button className={"max-sm:w-full sm:ml-auto"} color={"error"} onClick={() => setDeleting(true)}>
           Delete
         </Button>

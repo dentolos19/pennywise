@@ -77,7 +77,7 @@ function Quiz({ lesson }: { lesson: Lesson }) {
         heading={"h1"}
         question={question}
         answer={answer}
-        onAnswer={(choice) => setAnswers([...answers, choice])}
+        onAnswer={(choice) => setAnswers((current) => (current.length === index ? [...current, choice] : current))}
       />
       {/* The space is always there, so answering does not move the choices. */}
       <div className={"mt-6 flex min-h-11 flex-wrap items-center justify-between gap-4"} aria-live={"polite"}>

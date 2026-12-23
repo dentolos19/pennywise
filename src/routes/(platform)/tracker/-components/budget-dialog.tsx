@@ -26,12 +26,13 @@ export default function BudgetDialog(props: { budget: number; open: boolean; onC
     try {
       const { error } = await authClient.updateUser({ monthlyBudget: budget.data });
       if (error) throw error;
-      await auth.refresh();
-      props.onClose();
-      toast.show({ message: "Your monthly budget has been saved.", severity: "success" });
     } catch {
       toast.show({ message: "Unable to save your monthly budget. Please try again.", severity: "error" });
+      return;
     }
+    void auth.refresh().catch(() => undefined);
+    props.onClose();
+    toast.show({ message: "Your monthly budget has been saved.", severity: "success" });
   };
 
   return (

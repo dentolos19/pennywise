@@ -21,10 +21,14 @@ function CreatePostPage() {
       await createPostAction({ data: { content } });
       toast.show({ message: "Your post has been created.", severity: "success" });
       void navigate({ to: "/community" });
-    } catch {
-      toast.show({ message: "Unable to create your post. Please try again.", severity: "error" });
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message.startsWith("Too many ")
+          ? error.message
+          : "Unable to create your post. Please try again.";
+      toast.show({ message, severity: "error" });
     }
   };
 
-  return <PostForm title={"Create Post"} submitLabel={"Post"} onSubmit={handlePost} />;
+  return <PostForm title={"Create Post"} submitLabel={"Create Post"} onSubmit={handlePost} />;
 }

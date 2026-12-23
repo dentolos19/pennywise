@@ -32,12 +32,13 @@ function SettingsPage() {
         description,
       });
       if (error) throw error;
-      await auth.refresh();
-      toast.show({ message: "Your settings have been saved.", severity: "success" });
-      void navigate({ to: "/profile" });
     } catch {
       toast.show({ message: "Unable to save your settings. Please try again.", severity: "error" });
+      return;
     }
+    void auth.refresh().catch(() => undefined);
+    toast.show({ message: "Your settings have been saved.", severity: "success" });
+    void navigate({ to: "/profile" });
   };
 
   return (
