@@ -4,13 +4,12 @@ import StopIcon from "@mui/icons-material/Stop";
 import { Avatar, Box, IconButton, Paper, Stack, TextField, Toolbar, Tooltip, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { DefaultChatTransport } from "ai";
-import clsx from "clsx";
 import { useState } from "react";
 import Markdown from "react-markdown";
 
 import { useAuth } from "#/components/contexts/auth-context";
 import MessageView from "#/components/views/message-view";
-import { onKeyCallback } from "#/lib/utils";
+import { cn, onKeyCallback } from "#/lib/utils";
 
 function humanizeRole(role: string) {
   switch (role) {
@@ -54,7 +53,7 @@ function Page() {
           {chat.messages.map((message) => (
             <Paper
               key={message.id}
-              className={clsx("flex w-fit gap-4 p-4", message.role === "user" && "flex-row-reverse self-end text-end")}
+              className={cn("flex w-fit gap-4 p-4", message.role === "user" && "flex-row-reverse self-end text-end")}
             >
               <Box>
                 <Avatar className={"size-[35px]"}>X</Avatar>

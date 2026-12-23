@@ -20,7 +20,7 @@
     "@tanstack/react-start": "^1.169.7",
     "ai": "^7.0.184",
     "better-auth": "^1.7.28",
-    "clsx": "^2.1.1",
+    "cn": "^0.5.2",
     "dayjs": "^1.11.23",
     "drizzle-orm": "^1.0.0-rc.5-ab785fc",
     "react": "^19.3.1",

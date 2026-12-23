@@ -10,7 +10,7 @@
 
 - Use MUI components for structure and controls, and Tailwind CSS utility classes through `className` for layout, spacing, sizing, and text size.
 - [`src/styles.css`](src/styles.css) imports the Tailwind theme, preflight, and utility layers with the Typography plugin.
-- Combine conditional classes with `clsx`.
+- Combine conditional classes with `cn` from [`src/lib/utils.ts`](src/lib/utils.ts).
 
 ## Tokens
 
