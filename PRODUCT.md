@@ -10,14 +10,15 @@ Pennywise is a financial community and resource app that increases awareness and
 
 ## Core Features
 
+- **Landing Page**: Visitors can try one question from the first lesson before signing up.
 - **Accounts**: Users sign up and sign in with email and password through Better Auth. Sessions last seven days. See [`src/lib/auth.ts`](src/lib/auth.ts).
-- **Lessons**: The learn page lists quiz lessons from [`src/data/lessons.json`](src/data/lessons.json). Answering every question correctly awards the lesson's points, which the server validates in [`src/lib/rewards.ts`](src/lib/rewards.ts).
+- **Lessons**: The learn page lists quiz lessons from [`src/data/lessons.json`](src/data/lessons.json). The learner sees the correct answer after each question. Answering every question correctly awards the lesson's points once a day, which the server validates in [`src/lib/rewards.ts`](src/lib/rewards.ts), and marks the lesson as passed. See [0007](docs/decisions/0007-daily-lesson-awards.md).
 - **Resources**: The learn page also links to external articles from [`src/data/resources.json`](src/data/resources.json).
-- **Shop**: Users redeem points for rewards listed in [`src/data/shop.json`](src/data/shop.json). Redemption fails when the user has too few points.
-- **Community**: Users publish posts with text and an optional media URL, and can edit or delete their own posts. The feed shows the latest 100 posts.
-- **Assistance**: Signed-in users chat with an AI assistant that streams responses from an OpenRouter model.
-- **Budgeting**: Users record expenses with a name, description, date, cost, and quantity, set a monthly budget, and see this month's spending against it.
-- **Profile**: Users see their name and description, change them in settings, and sign out. The app bar shows their current points.
+- **Shop**: Users redeem points for rewards listed in [`src/data/shop.json`](src/data/shop.json). Each item shows how many points are missing, and redeeming asks for confirmation. Redemption fails when the user has too few points.
+- **Community**: Users publish text posts, and can edit or delete their own. A post can also carry an image address, which the form does not offer. The feed shows the latest 100 posts.
+- **Assistance**: Signed-in users chat with an AI assistant that streams responses from an OpenRouter model. Its instructions in [`src/lib/chat.server.ts`](src/lib/chat.server.ts) keep it to explaining money topics, without personal financial advice. Conversations are not stored.
+- **Budgeting**: Users record expenses with an amount and a category, and optionally a name, date, quantity, and description. They set a monthly budget and see what is left of it and this month's spending by category. An expense stores its category as a tag. See [`src/lib/categories.ts`](src/lib/categories.ts).
+- **Profile**: Users see their name and description, change them in settings, and sign out. Every page shows their current points.
 
 ## Scope
 

@@ -8,12 +8,12 @@ Users learn through short quizzes, earn points to redeem in a rewards shop, shar
 
 ## Features
 
-- **Lessons**: Quiz lessons that award points when every answer is correct.
+- **Lessons**: Quiz lessons that award points once a day when every answer is correct.
 - **Resources**: Curated external articles on personal finance.
 - **Shop**: Rewards that users redeem with their points.
-- **Community**: Posts with text and optional media that users can edit or delete.
+- **Community**: Text posts that users can edit or delete.
 - **Assistance**: An AI assistant that streams answers from an OpenRouter model.
-- **Budgeting**: An expense tracker with a monthly budget and this month's spending.
+- **Budgeting**: An expense tracker with a monthly budget and this month's spending by category.
 
 ## Tech Stack
 
