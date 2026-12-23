@@ -11,6 +11,11 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Pennywise" },
+      {
+        name: "description",
+        content:
+          "Pennywise helps teenagers build money skills with short lessons, rewards, a community, an AI assistant, and an expense tracker.",
+      },
     ],
     links: [
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
