@@ -8,6 +8,7 @@ import Points from "#/components/ui/points";
 import type items from "#/data/shop.json";
 import { redeemItemAction } from "#/lib/functions/rewards";
 import { formatPoints } from "#/lib/money";
+import { cn } from "#/lib/utils";
 
 export default function ShopItem(props: { item: (typeof items)[number]; balance: number }) {
   const { balance, item } = props;
@@ -19,19 +20,26 @@ export default function ShopItem(props: { item: (typeof items)[number]; balance:
   const handleRedeem = async () => {
     try {
       await redeemItemAction({ data: item.name });
-      await auth.refresh();
-      toast.show({
-        message: `${formatPoints(item.points)} deducted. This is a demo, so nothing will be delivered.`,
-        severity: "success",
-      });
     } catch {
       toast.show({ message: "Unable to redeem this item. Check your points and try again.", severity: "error" });
+      return;
     }
+    void auth.refresh().catch(() => undefined);
+    toast.show({
+      message: `${formatPoints(item.points)} deducted. This is a demo, so nothing will be delivered.`,
+      severity: "success",
+    });
   };
 
   return (
     <Card className={"flex flex-col rounded-2xl border border-divider"} component={"li"}>
-      <CardMedia className={"h-36"} component={"img"} image={item.imageUrl} loading={"lazy"} alt={""} />
+      <CardMedia
+        className={cn("h-40", item.imageUrl === "/assets/voucher.jpg" && "bg-[#fdfdf8] object-contain p-2")}
+        component={"img"}
+        image={item.imageUrl}
+        loading={"lazy"}
+        alt={""}
+      />
       <div className={"flex flex-1 flex-col p-5"}>
         <Typography className={"text-xl font-bold"} component={"h2"}>
           {item.name}

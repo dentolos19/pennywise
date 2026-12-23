@@ -46,7 +46,7 @@ export default function ExpenseList(props: { expenses: Expense[]; groupBy: "day"
 
 function ExpenseItem({ dated, expense }: { dated: boolean; expense: Expense }) {
   const category = categoryOf(expense);
-  const details = [dated && dayjs(expense.date).format("MMM D"), expense.description || (!dated && category)];
+  const details = [dated && dayjs(expense.date).format("MMM D"), category, expense.description];
 
   return (
     <CardActionAreaLink

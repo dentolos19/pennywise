@@ -30,6 +30,7 @@ export default function PostItem(props: { data: PostWithUser; onDeleted: () => v
   };
 
   const handleEdit = () => {
+    setAnchorElement(undefined);
     void navigate({ to: "/community/$id", params: { id: props.data.id } });
   };
 
@@ -38,13 +39,18 @@ export default function PostItem(props: { data: PostWithUser; onDeleted: () => v
       await deletePostAction({ data: props.data.id });
       toast.show({ message: "Your post has been deleted.", severity: "success" });
       props.onDeleted();
-    } catch {
-      toast.show({ message: "Unable to delete your post. Please try again.", severity: "error" });
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message.startsWith("Too many ")
+          ? error.message
+          : "Unable to delete your post. Please try again.";
+      toast.show({ message, severity: "error" });
     }
   };
 
   const createdAt = dayjs(props.data.createdAt);
   const own = auth.user?.id === props.data.user?.id;
+  const menuId = `post-menu-${props.data.id}`;
 
   return (
     <Card className={"rounded-2xl border border-divider"} component={"li"}>
@@ -62,10 +68,21 @@ export default function PostItem(props: { data: PostWithUser; onDeleted: () => v
         </div>
         {own && (
           <>
-            <IconButton aria-label={"Post options"} aria-haspopup={"menu"} onClick={handleMore}>
+            <IconButton
+              aria-label={"Post options"}
+              aria-haspopup={"menu"}
+              aria-expanded={!!anchorElement}
+              aria-controls={anchorElement ? menuId : undefined}
+              onClick={handleMore}
+            >
               <MoreVertIcon />
             </IconButton>
-            <Menu anchorEl={anchorElement} open={!!anchorElement} onClose={() => setAnchorElement(undefined)}>
+            <Menu
+              id={menuId}
+              anchorEl={anchorElement}
+              open={!!anchorElement}
+              onClose={() => setAnchorElement(undefined)}
+            >
               <MenuItem className={"min-h-11"} onClick={handleEdit}>
                 <ListItemIcon>
                   <EditIcon />

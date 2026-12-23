@@ -21,7 +21,7 @@ export default function Summary(props: { budget: number; expenses?: Expense[] })
   const amount = budget > 0 ? Math.abs(left) : spent;
 
   return (
-    <div className={"flex flex-col gap-4"}>
+    <div className={"flex flex-col gap-4 lg:sticky lg:top-10"}>
       <section className={"rounded-2xl border border-divider bg-surface p-5"} aria-label={"This month"}>
         <div className={"-mt-2 -mr-2 flex items-center justify-between gap-2"}>
           <Typography className={"font-medium"} color={"textSecondary"}>
@@ -66,23 +66,28 @@ export default function Summary(props: { budget: number; expenses?: Expense[] })
             By Category
           </Typography>
           <ul className={"flex flex-col gap-3"}>
-            {totalsByCategory(expenses).map(({ category, total }) => (
-              <li key={category} className={"flex items-center gap-3"}>
-                <CategoryIcon className={"text-muted"} category={category} />
-                <div className={"min-w-0 flex-1"}>
-                  <div className={"flex justify-between gap-3"}>
-                    <span>{category}</span>
-                    <span className={"font-semibold tabular-nums"}>{formatMoney(total)}</span>
+            {totalsByCategory(expenses).map(({ category, total }) => {
+              const share = spent > 0 ? Math.round((total / spent) * 100) : 0;
+              return (
+                <li key={category} className={"flex items-center gap-3"}>
+                  <CategoryIcon className={"text-muted"} category={category} />
+                  <div className={"min-w-0 flex-1"}>
+                    <div className={"flex items-baseline justify-between gap-3"}>
+                      <span>
+                        {category} <span className={"text-sm text-muted tabular-nums"}>{share}%</span>
+                      </span>
+                      <span className={"font-semibold tabular-nums"}>{formatMoney(total)}</span>
+                    </div>
+                    <div className={"mt-1.5 h-1.5 rounded-full bg-track"} aria-hidden>
+                      <div
+                        className={"h-full min-w-1.5 rounded-full bg-primary"}
+                        style={{ width: `${(total / spent) * 100}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className={"mt-1.5 h-1.5 rounded-full bg-track"} aria-hidden>
-                    <div
-                      className={"h-full min-w-1.5 rounded-full bg-primary"}
-                      style={{ width: `${(total / spent) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
