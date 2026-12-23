@@ -22,8 +22,10 @@ export async function getPost(userId: string, postId: string): Promise<Post | un
   return result;
 }
 
+/** The latest posts, since the feed shows them all on one page. */
 export async function getPostsWithUsers() {
   return getDatabase().query.post.findMany({
+    limit: 100,
     orderBy: { createdAt: "desc" },
     with: { user: { columns: { id: true, name: true } } },
   });

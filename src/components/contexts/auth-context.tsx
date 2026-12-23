@@ -15,18 +15,10 @@ type User = {
   updatedAt: Date;
 };
 
-type Session = {
-  id: string;
-  expiresAt: Date;
-  token: string;
-  ipAddress: string | null;
-  userAgent: string | null;
-  userId: string;
-};
-
 type AuthContextProps = {
   loading: boolean;
-  session: Session | null;
+  /** Whether the last session check failed, which leaves the previous user in place. */
+  failed: boolean;
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -36,7 +28,7 @@ type AuthContextProps = {
 
 const AuthContext = createContext<AuthContextProps>({
   loading: true,
-  session: null,
+  failed: false,
   user: null,
   login: () => {
     throw new Error("Function not implemented.");
@@ -58,7 +50,7 @@ export function useAuth() {
 
 export default function AuthProvider(props: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
-  const [session, setSession] = useState<Session | null>(null);
+  const [failed, setFailed] = useState(false);
   const [user, setUser] = useState<User | null>(null);
 
   const login = async (email: string, password: string) => {
@@ -73,7 +65,6 @@ export default function AuthProvider(props: { children: React.ReactNode }) {
   const logout = async () => {
     const { error } = await authClient.signOut();
     if (error) throw error;
-    setSession(null);
     setUser(null);
   };
 
@@ -88,28 +79,19 @@ export default function AuthProvider(props: { children: React.ReactNode }) {
   };
 
   const refresh = async () => {
-    try {
-      const { data } = await authClient.getSession();
-      if (data) {
-        setSession(data.session as Session);
-        setUser(data.user as User);
-      } else {
-        setSession(null);
-        setUser(null);
-      }
-    } catch {
-      setSession(null);
-      setUser(null);
-    }
+    const { data, error } = await authClient.getSession().catch((error: unknown) => ({ data: null, error }));
     setLoading(false);
+    // A failed request says nothing about the session, so whoever was signed in stays signed in.
+    setFailed(!!error);
+    if (!error) setUser(data ? (data.user as User) : null);
   };
 
   useEffect(() => {
-    refresh();
+    void refresh();
   }, []);
 
   return (
-    <AuthContext.Provider value={{ loading, user, session, login, logout, register, refresh }}>
+    <AuthContext.Provider value={{ loading, failed, user, login, logout, register, refresh }}>
       {props.children}
     </AuthContext.Provider>
   );

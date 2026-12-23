@@ -44,8 +44,7 @@ export default function PostItem(props: { className?: string; data: PostWithUser
       await deletePostAction({ data: props.data.id });
       toast.show({ message: "Your post has been deleted!", severity: "success" });
       props.onDeleted();
-    } catch (err) {
-      console.log(err);
+    } catch {
       toast.show({ message: "Unable to delete your post! Please try again later.", severity: "error" });
     }
     setAnchorElement(undefined);

@@ -1,7 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
 import { Box, Stack, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import Loading from "#/components/loading";
 import { FabLink } from "#/components/ui/links";
@@ -20,25 +20,22 @@ function Page() {
   const [loadError, setLoadError] = useState(false);
   const [posts, setPosts] = useState<PostWithUser[]>([]);
 
-  useEffect(() => {
-    let active = true;
+  const load = useCallback(() => {
+    setLoading(true);
+    setLoadError(false);
     getPostsWithUsersAction()
-      .then((data) => {
-        if (active) setPosts(data);
-      })
-      .catch(() => {
-        if (active) setLoadError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+      .then(setPosts)
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false));
   }, []);
 
+  useEffect(load, [load]);
+
   if (loading) return <Loading />;
-  if (loadError) return <MessageView title={"Unable to load posts"} message={"Please try again later."} />;
+  if (loadError)
+    return (
+      <MessageView title={"Unable to Load Posts"} message={"Check your connection and try again."} onRetry={load} />
+    );
 
   return (
     <Box>

@@ -28,6 +28,6 @@
 
 - Put shared views, such as the login and message views, in `src/components/views/`. The router's loading, error, and not found states are in `src/components/`.
 - Put React contexts in `src/components/contexts/`. Show feedback with the toast context, which renders an MUI `Snackbar` with an `Alert`.
-- Use [`src/components/ui/form-status.tsx`](src/components/ui/form-status.tsx) to swap form buttons while a form action is pending.
+- Build forms with [`src/components/ui/form.tsx`](src/components/ui/form.tsx), which passes the pending state to the submit button's `loading` prop and keeps the fields when saving fails.
 - Put route-only components in a `-components/` folder next to the route. Link with the router-aware components in [`src/components/ui/links.tsx`](src/components/ui/links.tsx).
 - Static images live in `public/assets/`.

@@ -14,7 +14,7 @@ Pennywise is a financial community and resource app that increases awareness and
 - **Lessons**: The learn page lists quiz lessons from [`src/data/lessons.json`](src/data/lessons.json). Answering every question correctly awards the lesson's points, which the server validates in [`src/lib/rewards.ts`](src/lib/rewards.ts).
 - **Resources**: The learn page also links to external articles from [`src/data/resources.json`](src/data/resources.json).
 - **Shop**: Users redeem points for rewards listed in [`src/data/shop.json`](src/data/shop.json). Redemption fails when the user has too few points.
-- **Community**: Users publish posts with text and an optional media URL, and can edit or delete their own posts.
+- **Community**: Users publish posts with text and an optional media URL, and can edit or delete their own posts. The feed shows the latest 100 posts.
 - **Assistance**: Signed-in users chat with an AI assistant that streams responses from an OpenRouter model.
 - **Budgeting**: Users record expenses with a name, description, date, cost, and quantity, set a monthly budget, and see this month's spending against it.
 - **Profile**: Users see their name and description, change them in settings, and sign out. The app bar shows their current points.

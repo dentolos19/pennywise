@@ -26,6 +26,7 @@ import { useAuth } from "#/components/contexts/auth-context";
 import Loading from "#/components/loading";
 import { ListItemButtonLink } from "#/components/ui/links";
 import LoginView from "#/components/views/login-view";
+import MessageView from "#/components/views/message-view";
 
 const links = [
   {
@@ -68,6 +69,14 @@ export default function AppShell(props: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
 
   if (auth.loading) return <Loading />;
+  if (!auth.user && auth.failed)
+    return (
+      <MessageView
+        title={"Unable to Load Your Account"}
+        message={"Check your connection and try again."}
+        onRetry={() => void auth.refresh()}
+      />
+    );
   if (!auth.user) return <LoginView />;
 
   const handleNavigate = (href: (typeof links)[number]["href"]) => {

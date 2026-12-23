@@ -2,7 +2,7 @@ import { Button, Card, CardActions, CardContent, CardMedia, Chip, Typography } f
 
 import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
-import FormStatus from "#/components/ui/form-status";
+import Form from "#/components/ui/form";
 import { redeemItemAction } from "#/lib/functions/rewards";
 
 export default function ShopItem(props: { name: string; description?: string; points: number; imageUrl: string }) {
@@ -24,25 +24,26 @@ export default function ShopItem(props: { name: string; description?: string; po
   };
 
   return (
-    <Card component={"form"} className={"flex flex-col"} action={handleRedeem}>
-      <CardMedia className={"h-[150px]"} image={props.imageUrl} />
-      <CardContent className={"flex-1"}>
-        <Typography className={"text-2xl"} gutterBottom>
-          {props.name}
-        </Typography>
-        <Typography color={"textSecondary"}>{props.description}</Typography>
-      </CardContent>
-      <CardActions>
-        <FormStatus>
-          <FormStatus.Active>
-            <Button type={"submit"}>Redeem</Button>
-          </FormStatus.Active>
-          <FormStatus.Pending>
-            <Button disabled>Redeeming...</Button>
-          </FormStatus.Pending>
-        </FormStatus>
-        <Chip label={`${props.points} points`} />
-      </CardActions>
+    <Card>
+      <Form className={"flex h-full flex-col"} onSubmit={handleRedeem}>
+        {(pending) => (
+          <>
+            <CardMedia className={"h-[150px]"} image={props.imageUrl} />
+            <CardContent className={"flex-1"}>
+              <Typography className={"text-2xl"} gutterBottom>
+                {props.name}
+              </Typography>
+              <Typography color={"textSecondary"}>{props.description}</Typography>
+            </CardContent>
+            <CardActions>
+              <Button type={"submit"} loading={pending}>
+                Redeem
+              </Button>
+              <Chip label={`${props.points} points`} />
+            </CardActions>
+          </>
+        )}
+      </Form>
     </Card>
   );
 }

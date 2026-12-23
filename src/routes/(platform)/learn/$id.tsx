@@ -1,26 +1,14 @@
 import { Box, Button, Card, CardActionArea, Chip, Paper, Typography } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
-import Loading from "#/components/loading";
 import NotFound from "#/components/not-found";
 import { ButtonLink } from "#/components/ui/links";
+import lessons from "#/data/lessons.json";
 import { completeLessonAction } from "#/lib/functions/rewards";
 import { timeout } from "#/lib/utils";
-
-type Lesson = {
-  id: string;
-  name: string;
-  description: string;
-  points: number;
-  questions: {
-    statement: string;
-    choices: string[];
-    answerIndex: number;
-  }[];
-};
 
 export const Route = createFileRoute("/(platform)/learn/$id")({
   component: Page,
@@ -28,36 +16,22 @@ export const Route = createFileRoute("/(platform)/learn/$id")({
 
 function Page() {
   const { id } = Route.useParams();
+  const lesson = lessons.find((lesson) => lesson.id === id);
+  return lesson ? <Quiz key={id} lesson={lesson} /> : <NotFound />;
+}
 
+function Quiz({ lesson }: { lesson: (typeof lessons)[number] }) {
   const navigate = useNavigate();
   const auth = useAuth();
   const toast = useToast();
 
-  const [loading, setLoading] = useState(true);
   const [phase, setPhase] = useState<"start" | "questions" | "end">("start");
-  const [lesson, setLesson] = useState<Lesson>();
   const [questionIndex, setQuestionIndex] = useState(0);
   const [correctAnswers, setCorrectAnswers] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [showAnswers, setShowAnswers] = useState(false);
   const [rewardStatus, setRewardStatus] = useState<"pending" | "awarded" | "failed">("pending");
   const answering = useRef(false);
-
-  useEffect(() => {
-    fetch(`/api/lessons?id=${id}`)
-      .then((res) => res.json())
-      .then((data) => {
-        setLesson(data as Lesson);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error(err);
-        setLoading(false);
-      });
-  }, [id]);
-
-  if (loading) return <Loading />;
-  if (!lesson) return <NotFound />;
 
   const createAnswerHandler = (choiceIndex: number) => {
     return () => {

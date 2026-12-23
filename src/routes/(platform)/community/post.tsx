@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
-import FormStatus from "#/components/ui/form-status";
+import Form from "#/components/ui/form";
 import { createPostAction } from "#/lib/functions/posts";
 
 export const Route = createFileRoute("/(platform)/community/post")({
@@ -37,29 +37,24 @@ function Page() {
   return (
     <Box className={"grid h-full place-items-center"}>
       <Paper className={"w-96 p-8"} variant={"outlined"}>
-        <Box component={"form"} className={"flex flex-col gap-4"} action={handlePost}>
-          <Typography className={"text-center text-2xl font-bold"}>Create Post</Typography>
-          <Box className={"flex flex-col gap-2"}>
-            <TextField type={"text"} name={"content"} placeholder={"Content"} hiddenLabel multiline required />
-          </Box>
-          <Box className={"flex flex-col gap-2"}>
-            <FormStatus>
-              <FormStatus.Active>
-                <Button variant={"contained"} color={"primary"} type={"submit"}>
+        <Form className={"flex flex-col gap-4"} onSubmit={handlePost}>
+          {(pending) => (
+            <>
+              <Typography className={"text-center text-2xl font-bold"}>Create Post</Typography>
+              <Box className={"flex flex-col gap-2"}>
+                <TextField type={"text"} name={"content"} placeholder={"Content"} hiddenLabel multiline required />
+              </Box>
+              <Box className={"flex flex-col gap-2"}>
+                <Button variant={"contained"} color={"primary"} type={"submit"} loading={pending}>
                   Post
                 </Button>
-              </FormStatus.Active>
-              <FormStatus.Pending>
-                <Button variant={"contained"} color={"primary"} disabled>
-                  Posting...
+                <Button variant={"outlined"} color={"secondary"} onClick={handleCancel}>
+                  Cancel
                 </Button>
-              </FormStatus.Pending>
-            </FormStatus>
-            <Button variant={"outlined"} color={"secondary"} onClick={handleCancel}>
-              Cancel
-            </Button>
-          </Box>
-        </Box>
+              </Box>
+            </>
+          )}
+        </Form>
       </Paper>
     </Box>
   );

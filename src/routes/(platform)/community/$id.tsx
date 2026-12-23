@@ -6,7 +6,7 @@ import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
 import Loading from "#/components/loading";
 import NotFound from "#/components/not-found";
-import FormStatus from "#/components/ui/form-status";
+import Form from "#/components/ui/form";
 import MessageView from "#/components/views/message-view";
 import { deletePostAction, getPostAction, updatePostAction } from "#/lib/functions/posts";
 import type { Post } from "#/lib/posts";
@@ -24,6 +24,7 @@ function Page() {
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [post, setPost] = useState<Post | undefined>();
 
   useEffect(() => {
@@ -43,10 +44,17 @@ function Page() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, attempt]);
 
   if (loading) return <Loading />;
-  if (loadError) return <MessageView title={"Unable to load post"} message={"Please try again later."} />;
+  if (loadError)
+    return (
+      <MessageView
+        title={"Unable to Load Post"}
+        message={"Check your connection and try again."}
+        onRetry={() => setAttempt((current) => current + 1)}
+      />
+    );
   if (!post) return <NotFound />;
 
   const handleSave = async (data: FormData) => {
@@ -83,40 +91,35 @@ function Page() {
   return (
     <Box className={"grid h-full place-items-center"}>
       <Paper className={"w-96 p-8"} variant={"outlined"}>
-        <Box component={"form"} className={"flex flex-col gap-4"} action={handleSave}>
-          <Typography className={"text-center text-2xl font-bold"}>Edit Post</Typography>
-          <Box className={"flex flex-col gap-2"}>
-            <TextField
-              type={"text"}
-              name={"content"}
-              placeholder={"Content"}
-              defaultValue={post.content}
-              hiddenLabel
-              multiline
-              required
-            />
-          </Box>
-          <Box className={"flex flex-col gap-2"}>
-            <FormStatus>
-              <FormStatus.Active>
-                <Button variant={"contained"} color={"primary"} type={"submit"}>
+        <Form className={"flex flex-col gap-4"} onSubmit={handleSave}>
+          {(pending) => (
+            <>
+              <Typography className={"text-center text-2xl font-bold"}>Edit Post</Typography>
+              <Box className={"flex flex-col gap-2"}>
+                <TextField
+                  type={"text"}
+                  name={"content"}
+                  placeholder={"Content"}
+                  defaultValue={post.content}
+                  hiddenLabel
+                  multiline
+                  required
+                />
+              </Box>
+              <Box className={"flex flex-col gap-2"}>
+                <Button variant={"contained"} color={"primary"} type={"submit"} loading={pending}>
                   Save
                 </Button>
-              </FormStatus.Active>
-              <FormStatus.Pending>
-                <Button variant={"contained"} color={"primary"} disabled>
-                  Saving...
+                <Button variant={"contained"} color={"error"} onClick={handleDelete}>
+                  Delete
                 </Button>
-              </FormStatus.Pending>
-            </FormStatus>
-            <Button variant={"contained"} color={"error"} onClick={handleDelete}>
-              Delete
-            </Button>
-            <Button variant={"outlined"} color={"secondary"} onClick={handleCancel}>
-              Cancel
-            </Button>
-          </Box>
-        </Box>
+                <Button variant={"outlined"} color={"secondary"} onClick={handleCancel}>
+                  Cancel
+                </Button>
+              </Box>
+            </>
+          )}
+        </Form>
       </Paper>
     </Box>
   );

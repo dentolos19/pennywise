@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
-import FormStatus from "#/components/ui/form-status";
+import Form from "#/components/ui/form";
 import MissingParametersView from "#/components/views/missing-parameters-view";
 import { authClient } from "#/lib/auth-client";
 
@@ -16,11 +16,10 @@ function Page() {
   const auth = useAuth();
   const toast = useToast();
 
-  if (!auth.user) return <MissingParametersView />;
+  const { user } = auth;
+  if (!user) return <MissingParametersView />;
 
   const handleSave = async (data: FormData) => {
-    if (!auth.user) return;
-
     try {
       const name = data.get("name");
       const description = data.get("description");
@@ -45,56 +44,51 @@ function Page() {
   return (
     <Box className={"grid h-full place-items-center"}>
       <Paper className={"w-96 p-8"} variant={"elevation"}>
-        <Box component={"form"} className={"flex flex-col gap-4"} action={handleSave}>
-          <Typography className={"text-center text-2xl font-bold"}>Settings</Typography>
-          <Box className={"flex flex-col gap-2"}>
-            <TextField
-              variant={"filled"}
-              size={"small"}
-              type={"text"}
-              name={"name"}
-              label={"Name"}
-              defaultValue={auth.user.name}
-              required
-            />
-            <TextField
-              variant={"filled"}
-              size={"small"}
-              type={"text"}
-              name={"description"}
-              label={"Description"}
-              defaultValue={auth.user.description}
-              multiline
-            />
-            <TextField
-              variant={"filled"}
-              size={"small"}
-              type={"email"}
-              name={"email"}
-              label={"Email"}
-              value={auth.user.email}
-              required
-              disabled
-            />
-          </Box>
-          <ButtonGroup className={"[&>*]:flex-1"}>
-            <FormStatus>
-              <FormStatus.Active>
-                <Button variant={"contained"} color={"info"} type={"submit"}>
+        <Form className={"flex flex-col gap-4"} onSubmit={handleSave}>
+          {(pending) => (
+            <>
+              <Typography className={"text-center text-2xl font-bold"}>Settings</Typography>
+              <Box className={"flex flex-col gap-2"}>
+                <TextField
+                  variant={"filled"}
+                  size={"small"}
+                  type={"text"}
+                  name={"name"}
+                  label={"Name"}
+                  defaultValue={user.name}
+                  required
+                />
+                <TextField
+                  variant={"filled"}
+                  size={"small"}
+                  type={"text"}
+                  name={"description"}
+                  label={"Description"}
+                  defaultValue={user.description}
+                  multiline
+                />
+                <TextField
+                  variant={"filled"}
+                  size={"small"}
+                  type={"email"}
+                  name={"email"}
+                  label={"Email"}
+                  value={user.email}
+                  required
+                  disabled
+                />
+              </Box>
+              <ButtonGroup className={"[&>*]:flex-1"}>
+                <Button variant={"contained"} color={"info"} type={"submit"} loading={pending}>
                   Save
                 </Button>
-              </FormStatus.Active>
-              <FormStatus.Pending>
-                <Button variant={"contained"} color={"info"} disabled>
-                  Saving...
+                <Button variant={"contained"} color={"error"} type={"button"} onClick={handleCancel}>
+                  Cancel
                 </Button>
-              </FormStatus.Pending>
-            </FormStatus>
-            <Button variant={"contained"} color={"error"} type={"button"} onClick={handleCancel}>
-              Cancel
-            </Button>
-          </ButtonGroup>
-        </Box>
+              </ButtonGroup>
+            </>
+          )}
+        </Form>
       </Paper>
     </Box>
   );

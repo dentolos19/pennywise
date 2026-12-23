@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
-import FormStatus from "#/components/ui/form-status";
+import Form from "#/components/ui/form";
 
 export default function LoginView() {
   const auth = useAuth();
@@ -56,112 +56,102 @@ export default function LoginView() {
     <Box className={"grid size-full place-items-center"}>
       <Paper className={"w-96 p-8"} variant={"outlined"}>
         {phase === "login" && (
-          <Box component={"form"} className={"flex flex-col gap-4"} action={handleLogin}>
-            <Typography className={"text-center text-2xl font-bold"}>Welcome back!</Typography>
-            <Box className={"flex flex-col gap-2"}>
-              <TextField
-                variant={"filled"}
-                size={"small"}
-                type={"email"}
-                name={"email"}
-                placeholder={"Email"}
-                hiddenLabel
-                required
-              />
-              <TextField
-                variant={"filled"}
-                size={"small"}
-                type={"password"}
-                name={"password"}
-                placeholder={"Password"}
-                hiddenLabel
-                required
-              />
-            </Box>
-            <Box className={"flex flex-col gap-2"}>
-              <FormStatus>
-                <FormStatus.Active>
-                  <Button variant={"contained"} color={"primary"} type={"submit"}>
+          <Form className={"flex flex-col gap-4"} onSubmit={handleLogin}>
+            {(pending) => (
+              <>
+                <Typography className={"text-center text-2xl font-bold"}>Welcome back!</Typography>
+                <Box className={"flex flex-col gap-2"}>
+                  <TextField
+                    variant={"filled"}
+                    size={"small"}
+                    type={"email"}
+                    name={"email"}
+                    placeholder={"Email"}
+                    hiddenLabel
+                    required
+                  />
+                  <TextField
+                    variant={"filled"}
+                    size={"small"}
+                    type={"password"}
+                    name={"password"}
+                    placeholder={"Password"}
+                    hiddenLabel
+                    required
+                  />
+                </Box>
+                <Box className={"flex flex-col gap-2"}>
+                  <Button variant={"contained"} color={"primary"} type={"submit"} loading={pending}>
                     Login
                   </Button>
-                </FormStatus.Active>
-                <FormStatus.Pending>
-                  <Button variant={"contained"} color={"primary"} disabled>
-                    Logging in...
-                  </Button>
-                </FormStatus.Pending>
-              </FormStatus>
-              <Typography className={"text-center"}>
-                {"Don't"} have an account?{" "}
-                <Link component={"button"} type={"button"} onClick={() => setPhase("register")}>
-                  Register now!
-                </Link>
-              </Typography>
-            </Box>
-          </Box>
+                  <Typography className={"text-center"}>
+                    {"Don't"} have an account?{" "}
+                    <Link component={"button"} type={"button"} onClick={() => setPhase("register")}>
+                      Register now!
+                    </Link>
+                  </Typography>
+                </Box>
+              </>
+            )}
+          </Form>
         )}
         {phase === "register" && (
-          <Box component={"form"} className={"flex flex-col gap-4"} action={handleRegister}>
-            <Typography className={"text-center text-2xl font-bold"}>Hello there!</Typography>
-            <Box className={"flex flex-col gap-2"}>
-              <TextField
-                variant={"filled"}
-                size={"small"}
-                type={"text"}
-                name={"name"}
-                placeholder={"Name"}
-                hiddenLabel
-                required
-              />
-              <TextField
-                variant={"filled"}
-                size={"small"}
-                type={"email"}
-                name={"email"}
-                placeholder={"Email"}
-                hiddenLabel
-                required
-              />
-              <TextField
-                variant={"filled"}
-                size={"small"}
-                type={"password"}
-                name={"password"}
-                placeholder={"Password"}
-                hiddenLabel
-                required
-              />
-              <TextField
-                variant={"filled"}
-                size={"small"}
-                type={"password"}
-                name={"confirmPassword"}
-                placeholder={"Confirm Password"}
-                hiddenLabel
-                required
-              />
-            </Box>
-            <Box className={"flex flex-col gap-2"}>
-              <FormStatus>
-                <FormStatus.Active>
-                  <Button variant={"contained"} color={"primary"} type={"submit"}>
+          <Form className={"flex flex-col gap-4"} onSubmit={handleRegister}>
+            {(pending) => (
+              <>
+                <Typography className={"text-center text-2xl font-bold"}>Hello there!</Typography>
+                <Box className={"flex flex-col gap-2"}>
+                  <TextField
+                    variant={"filled"}
+                    size={"small"}
+                    type={"text"}
+                    name={"name"}
+                    placeholder={"Name"}
+                    hiddenLabel
+                    required
+                  />
+                  <TextField
+                    variant={"filled"}
+                    size={"small"}
+                    type={"email"}
+                    name={"email"}
+                    placeholder={"Email"}
+                    hiddenLabel
+                    required
+                  />
+                  <TextField
+                    variant={"filled"}
+                    size={"small"}
+                    type={"password"}
+                    name={"password"}
+                    placeholder={"Password"}
+                    hiddenLabel
+                    required
+                  />
+                  <TextField
+                    variant={"filled"}
+                    size={"small"}
+                    type={"password"}
+                    name={"confirmPassword"}
+                    placeholder={"Confirm Password"}
+                    hiddenLabel
+                    required
+                  />
+                </Box>
+                <Box className={"flex flex-col gap-2"}>
+                  <Button variant={"contained"} color={"primary"} type={"submit"} loading={pending}>
                     Register
                   </Button>
-                </FormStatus.Active>
-                <FormStatus.Pending>
-                  <Button variant={"contained"} color={"primary"} disabled>
-                    Registering
-                  </Button>
-                </FormStatus.Pending>
-              </FormStatus>
-              <Typography className={"text-center"}>
-                Have an account already?{" "}
-                <Link component={"button"} type={"button"} onClick={() => setPhase("login")}>
-                  Login now!
-                </Link>
-              </Typography>
-            </Box>
-          </Box>
+                  <Typography className={"text-center"}>
+                    Have an account already?{" "}
+                    <Link component={"button"} type={"button"} onClick={() => setPhase("login")}>
+                      Login now!
+                    </Link>
+                  </Typography>
+                </Box>
+              </>
+            )}
+          </Form>
         )}
       </Paper>
     </Box>
