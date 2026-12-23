@@ -75,6 +75,8 @@ export const App = Cloudflare.Website.Vite(
         OPENROUTER_REFERER: url,
         OPENROUTER_TITLE: production ? title : `${title} (${development ? "Development" : "Preview"})`,
 
+        // Counts sign-in and sign-up attempts per client IP.
+        AUTH_LIMIT: Cloudflare.RateLimit("AUTH_LIMIT", { namespaceId: 1501, simple: { limit: 10, period: 60 } }),
         // Caps each signed-in user's chat requests, since every one spends OpenRouter credits.
         CHAT_LIMIT: Cloudflare.RateLimit("CHAT_LIMIT", { namespaceId: 1500, simple: { limit: 10, period: 60 } }),
         DATABASE: yield* Database,

@@ -35,6 +35,10 @@ function createAuth() {
       expiresIn: 60 * 60 * 24 * 7, // 7 days
       updateAge: 60 * 60 * 24, // 1 day
     },
+    advanced: {
+      // Cloudflare sets this header. The default, `x-forwarded-for`, can carry an address the client chose.
+      ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
+    },
   });
 }
 

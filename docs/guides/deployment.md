@@ -22,15 +22,20 @@ Application secrets live in the `pennywise` project in [Infisical](https://infis
 
 `BETTER_AUTH_URL`, `OPENROUTER_REFERER`, and `OPENROUTER_TITLE` are not secrets; `alchemy.run.ts` derives them from the stage. The two URLs are `https://pennywise.dennise.me` in `production`, and every other stage takes the URL its Worker is served at, which is the `workers.dev` URL when deployed and the local server under `just start`, so a test stage can sign in without any setup. The title is `Pennywise` in `production`, `Pennywise (Development)` under `just start`, and `Pennywise (Preview)` on any other deployed stage.
 
+Supply `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, and `ALCHEMY_PASSWORD` through the process environment. Locally, connect a machine identity once with `bunx alchemy profile edit --add Infisical`, or export an `INFISICAL_TOKEN`.
+
 ## Protection
 
 In `production`, the database and the Worker are protected: a plan that would replace or delete them fails before anything is applied, including `just environment=production destroy`. To replace or delete one on purpose, deploy it without `protect` in `alchemy.run.ts` first. Other stages stay unprotected.
 
-## Chat Limit
+## Rate Limits
 
-`/api/chat` allows each signed-in user 10 requests a minute through the `CHAT_LIMIT` Rate Limit binding and answers `429` beyond that. Cloudflare counts per location, so the limit is approximate.
+| Binding      | Counts                            | Limit                |
+| ------------ | --------------------------------- | -------------------- |
+| `AUTH_LIMIT` | Sign-in and sign-up, by client IP | 10 requests a minute |
+| `CHAT_LIMIT` | `/api/chat`, by signed-in user    | 10 requests a minute |
 
-Supply `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, and `ALCHEMY_PASSWORD` through the process environment. Locally, connect a machine identity once with `bunx alchemy profile edit --add Infisical`, or export an `INFISICAL_TOKEN`.
+Requests beyond a limit get a `429`. Cloudflare counts per location, so the limits are approximate, and a limiter that fails allows the request. `namespaceId` is shared by every Worker in the account, and Pennywise uses the 1500s.
 
 ## Automatic Deployment
 
