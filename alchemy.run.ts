@@ -14,7 +14,7 @@ const workerName = "pennywise";
 const productionStage = "production";
 const infisicalProject = "pennywise";
 const domain = "pennywise.dennise.me";
-const displayName = "Pennywise";
+const title = "Pennywise";
 
 /**
  * Derives every resource name from `workerName`: the app Worker is `pennywise-app` and the database `pennywise`. Every
@@ -42,7 +42,7 @@ export const Database = Effect.gen(function* () {
   );
 });
 
-export const App = Cloudflare.Website.Vinext(
+export const App = Cloudflare.Website.Vite(
   "App",
   Effect.gen(function* () {
     const { stage } = yield* Stack;
@@ -73,7 +73,7 @@ export const App = Cloudflare.Website.Vinext(
         OPENROUTER_MODEL: secret("OPENROUTER_MODEL"),
         // OpenRouter attributes requests to the app's URL and name, marking every stage other than production.
         OPENROUTER_REFERER: url,
-        OPENROUTER_TITLE: production ? displayName : `${displayName} (${development ? "Development" : "Preview"})`,
+        OPENROUTER_TITLE: production ? title : `${title} (${development ? "Development" : "Preview"})`,
 
         // Caps each signed-in user's chat requests, since every one spends OpenRouter credits.
         CHAT_LIMIT: Cloudflare.RateLimit("CHAT_LIMIT", { namespaceId: 1500, simple: { limit: 10, period: 60 } }),
@@ -113,9 +113,12 @@ export default Alchemy.Stack(
           ),
   },
   Effect.gen(function* () {
-    // Protecting the Worker also covers its `VINEXT_KV_CACHE` namespace and, since a Worker can hold Durable Object
-    // data, refuses deletes in production.
+    // A Worker can hold Durable Object data, so production refuses a plan that would replace or delete it.
     const app = yield* App.pipe(Alchemy.RemovalPolicy.protect(protectProduction));
+    // The cache namespace of the Vinext app this one replaced. Production protected it, and Alchemy refuses a plan that
+    // removes a protected resource, so it stays declared without protection for one deployment. After that deployment,
+    // delete this line and the next one removes the namespace. See decision 0006.
+    yield* Cloudflare.KV.Namespace("AppIsrCache");
     return { url: app.url };
   }),
 );

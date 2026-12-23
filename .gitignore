@@ -5,12 +5,12 @@
 .cloudflare/
 .env*
 .idea/
-.next/
 .playwright-cli/
+.tanstack/
 .tmp/
-.vinext/
 .vs/
 .wrangler/
+/src/routeTree.gen.ts
 Desktop.ini
 Thumbs.db
 __pycache__/

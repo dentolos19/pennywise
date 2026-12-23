@@ -3,4 +3,4 @@ sortImports = true
 sortPackageJson = true
 
 [fmt.sortTailwindcss]
-stylesheet = "./src/app/globals.css"
+stylesheet = "./src/styles.css"

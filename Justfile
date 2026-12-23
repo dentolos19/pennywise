@@ -10,6 +10,7 @@ setup: install
 
 install:
     bun install --frozen-lockfile
+    bun x tsr generate
 
 start:
     bun x alchemy dev

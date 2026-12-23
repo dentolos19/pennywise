@@ -17,7 +17,7 @@ Users learn through short quizzes, earn points to redeem in a rewards shop, shar
 
 ## Tech Stack
 
-- [Vinext](https://vinext.dev) for running the Next.js App Router on Vite.
+- [TanStack Start](https://tanstack.com/start) for routing, server rendering, and server functions.
 - [Cloudflare Workers](https://developers.cloudflare.com/workers/) and [D1](https://developers.cloudflare.com/d1/) for hosting and the database.
 - [Alchemy](https://alchemy.run) for declaring and deploying the Cloudflare resources.
 - [Infisical](https://infisical.com) for application secrets.

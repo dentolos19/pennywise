@@ -1,6 +1,6 @@
 # Deployment
 
-[Alchemy](https://alchemy.run) deploys every Cloudflare resource from [`alchemy.run.ts`](../../alchemy.run.ts): the `pennywise-app` Worker on `pennywise.dennise.me`, built from the Vinext app by `Website.Vinext`, its `VINEXT_KV_CACHE` namespace, and the D1 database. It builds the app, applies the migrations in `migrations/` to D1, and creates or updates everything in one step. See [ADR 0002](../decisions/0002-alchemy-and-infisical.md).
+[Alchemy](https://alchemy.run) deploys every Cloudflare resource from [`alchemy.run.ts`](../../alchemy.run.ts): the `pennywise-app` Worker on `pennywise.dennise.me`, built by `Website.Vite`, and the D1 database. It builds the app, applies the migrations in `migrations/` to D1, and creates or updates everything in one step. See [0002](../decisions/0002-alchemy-and-infisical.md) and [0006](../decisions/0006-tanstack-start.md), which also covers removing the unused `AppIsrCache` namespace.
 
 | Command                           | Action                                                               |
 | --------------------------------- | -------------------------------------------------------------------- |
@@ -24,7 +24,7 @@ Application secrets live in the `pennywise` project in [Infisical](https://infis
 
 ## Protection
 
-In `production`, the database and the Worker, with its `VINEXT_KV_CACHE` namespace, are protected: a plan that would replace or delete them fails before anything is applied, including `just environment=production destroy`. To replace or delete one on purpose, deploy it without `protect` in `alchemy.run.ts` first. Other stages stay unprotected.
+In `production`, the database and the Worker are protected: a plan that would replace or delete them fails before anything is applied, including `just environment=production destroy`. To replace or delete one on purpose, deploy it without `protect` in `alchemy.run.ts` first. Other stages stay unprotected.
 
 ## Chat Limit
 

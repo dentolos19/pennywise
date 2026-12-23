@@ -1,6 +1,6 @@
 # 0004. Harden the Deployment
 
-- Status: Accepted
+- Status: Superseded in part by [0006](0006-tanstack-start.md), which replaces Vinext
 - Date: 2026-12-21
 
 ## Context

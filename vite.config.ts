@@ -1,15 +1,16 @@
-import vinext from "vinext";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-// Alchemy's `Website.Vinext` resource injects the Cloudflare Vite plugin, so this config only registers vinext.
+// Alchemy's `Website.Vite` resource injects the Cloudflare Vite plugin, so this config only registers the app's own.
 export default defineConfig({
   server: {
     port: 3000,
     strictPort: true,
   },
-  plugins: [vinext()],
-  optimizeDeps: {
-    include: ["prop-types", "react-is"],
-    exclude: ["zod"],
+  resolve: {
+    tsconfigPaths: true,
   },
+  plugins: [tanstackStart(), viteReact(), tailwindcss()],
 });

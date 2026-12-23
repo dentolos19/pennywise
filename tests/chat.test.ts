@@ -4,8 +4,7 @@ import { parseUserInput } from "better-auth/db";
 
 import { chatLimit } from "./environment";
 
-const { POST } = await import("../src/app/(routes)/api/chat/route");
-const { GET } = await import("../src/app/api/auth/[...all]/route");
+const { respondToChat } = await import("../src/lib/chat.server");
 const { getAuth } = await import("../src/lib/auth");
 
 for (const [name, body] of [
@@ -18,7 +17,7 @@ for (const [name, body] of [
   ["invalid message role", JSON.stringify({ messages: [{ id: "1", role: "admin", parts: [] }] })],
 ]) {
   test(`chat rejects ${name} before contacting the AI provider`, async () => {
-    const response = await POST(new Request("http://localhost/api/chat", { method: "POST", body }));
+    const response = await respondToChat(new Request("http://localhost/api/chat", { method: "POST", body }));
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: expect.any(String) });
   });
@@ -26,7 +25,7 @@ for (const [name, body] of [
 
 test("chat requires an authenticated session", async () => {
   const body = JSON.stringify({ messages: [{ id: "1", role: "user", parts: [{ type: "text", text: "hello" }] }] });
-  const response = await POST(new Request("http://localhost/api/chat", { method: "POST", body }));
+  const response = await respondToChat(new Request("http://localhost/api/chat", { method: "POST", body }));
   expect(response.status).toBe(401);
 });
 
@@ -40,7 +39,7 @@ test("chat limits each signed-in user and answers 429 before contacting the AI p
     .map((value) => value.split(";")[0])
     .join("; ");
   const request = () =>
-    POST(
+    respondToChat(
       new Request("http://localhost/api/chat", {
         method: "POST",
         headers: { cookie },
@@ -64,8 +63,8 @@ test("auth does not accept client-supplied point balances", () => {
   expect(parseUserInput(options, { points: 0 }, "update")).not.toHaveProperty("points");
 });
 
-test("the auth route handles an unauthenticated session request", async () => {
-  const response = await GET(new Request("http://localhost/api/auth/get-session"));
+test("auth handles an unauthenticated session request", async () => {
+  const response = await getAuth().handler(new Request("http://localhost/api/auth/get-session"));
   expect(response.status).toBe(200);
   expect(await response.json()).toBeNull();
 });

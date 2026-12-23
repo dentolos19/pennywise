@@ -1,7 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { env } from "cloudflare:workers";
-import { headers } from "next/headers";
 
 import { getDatabase } from "#/lib/database";
 import { account, session, user, verification } from "#/lib/database/schema";
@@ -51,9 +50,8 @@ export function getAuth() {
   return instance;
 }
 
-export async function requireUserId(message: string) {
-  const session = await getAuth().api.getSession({ headers: await headers() });
-  const userId = session?.user?.id;
-  if (!userId) throw new Error(message);
-  return userId;
+export async function requireUserId(headers: Headers) {
+  const session = await getAuth().api.getSession({ headers });
+  if (!session) throw new Error("Authentication required.");
+  return session.user.id;
 }

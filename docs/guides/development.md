@@ -4,9 +4,13 @@ This guide covers what goes beyond the [README Setup](../../README.md#setup): th
 
 ## Local Stage
 
-- `just start` runs `alchemy dev` from [`alchemy.run.ts`](../../alchemy.run.ts). The Worker, its KV namespace, and D1 run on this machine, and the stage's state stays in `.alchemy/`. Nothing is created in Cloudflare.
+- `just start` runs `alchemy dev` from [`alchemy.run.ts`](../../alchemy.run.ts). The Worker and D1 run on this machine, and the stage's state stays in `.alchemy/`. Nothing is created in Cloudflare.
 - The local stage is named after the user, such as `dev_dennise`. It reads Infisical's `dev` environment, or `.env` when one exists.
 - Delete `.alchemy/` to start again with an empty database.
+
+## Routes
+
+Pages and API routes are files in `src/routes/`, and folders in parentheses do not add to the URL. The Vite plugin writes `src/routeTree.gen.ts` when a route changes; `bun x tsr generate` does it without a server.
 
 ## Database
 
@@ -14,7 +18,7 @@ This guide covers what goes beyond the [README Setup](../../README.md#setup): th
 - D1 is SQLite. UUIDs are lowercase text, timestamps are UTC ISO 8601 text with milliseconds, booleans are `0` and `1`, and JSON is stored as text. The schema's `timestamp` column type converts timestamps to and from `Date`, and `now` writes the current time in the same format.
 - D1 has no interactive transactions or row locks. Make each change one statement where possible, such as the conditional `UPDATE ... RETURNING` that redeems points, and send related statements as one `batch`, which D1 applies atomically.
 - [`getDatabase`](../../src/lib/database/index.ts) returns a Drizzle client for `env.DATABASE` with the schema's relations.
-- Server actions resolve the user with `requireUserId` from [`src/lib/auth.ts`](../../src/lib/auth.ts) and check ownership before changing a record.
+- Server functions in `src/lib/functions/` resolve the user with the `requireUser` middleware, and the statements in `src/lib/` check ownership.
 
 ## Bindings and Secrets
 

@@ -1,6 +1,6 @@
 # 0002. Deploy With Alchemy and Infisical
 
-- Status: Accepted
+- Status: Superseded in part by [0006](0006-tanstack-start.md), which replaces Vinext
 - Date: 2026-12-20
 - Supersedes: The `cf` CLI and its pinned `@cloudflare/vite-plugin` beta in [0001](0001-vinext-and-mui.md). Vinext and MUI stay.
 

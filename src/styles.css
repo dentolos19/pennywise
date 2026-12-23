@@ -1,0 +1,11 @@
+@layer theme, tailwind, components, utilities;
+
+@import "@fontsource-variable/roboto";
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(tailwind);
+@import "tailwindcss/utilities.css" layer(utilities);
+@plugin "@tailwindcss/typography";
+
+body {
+  height: 100dvh;
+}

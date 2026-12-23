@@ -1,7 +1,5 @@
-"use client";
-
-import { Alert, Snackbar, SnackbarCloseReason } from "@mui/material";
-import React, { createContext, SyntheticEvent, useContext, useState } from "react";
+import { Alert, Snackbar, type SnackbarCloseReason } from "@mui/material";
+import React, { createContext, type SyntheticEvent, useContext, useState } from "react";
 
 type ToastProps = {
   message: string;
@@ -37,7 +35,7 @@ export default function ToastProvider(props: { children: React.ReactNode }) {
     }));
   };
 
-  const handleClose = (event: Event | SyntheticEvent, reason?: SnackbarCloseReason) => {
+  const handleClose = (_event: Event | SyntheticEvent, reason?: SnackbarCloseReason) => {
     if (reason === "clickaway") return;
     setState((current) => ({ ...current, open: false }));
   };

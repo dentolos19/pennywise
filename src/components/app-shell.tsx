@@ -1,5 +1,3 @@
-"use client";
-
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import ForumIcon from "@mui/icons-material/Forum";
 import MenuIcon from "@mui/icons-material/Menu";
@@ -21,12 +19,12 @@ import {
   Toolbar,
   Tooltip,
 } from "@mui/material";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { type ReactNode, useState } from "react";
 
 import { useAuth } from "#/components/contexts/auth-context";
-import LoadingView from "#/components/views/loading-view";
+import Loading from "#/components/loading";
+import { ListItemButtonLink } from "#/components/ui/links";
 import LoginView from "#/components/views/login-view";
 
 const links = [
@@ -60,21 +58,21 @@ const links = [
     icon: <AccountCircleIcon />,
     href: "/profile",
   },
-];
+] as const;
 
-export default function AppShell(props: { children: React.ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname();
+export default function AppShell(props: { children: ReactNode }) {
+  const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const auth = useAuth();
 
   const [open, setOpen] = useState(false);
 
-  if (auth.loading) return <LoadingView />;
+  if (auth.loading) return <Loading />;
   if (!auth.user) return <LoginView />;
 
-  const handleNavigate = (href: string) => {
+  const handleNavigate = (href: (typeof links)[number]["href"]) => {
     setOpen(false);
-    router.push(href);
+    void navigate({ to: href });
   };
 
   return (
@@ -98,7 +96,7 @@ export default function AppShell(props: { children: React.ReactNode }) {
               sx={{
                 display: { xs: "none", sm: "block" },
               }}
-              href={"/"}
+              to={"/"}
             >
               <img className={"h-[40px]"} src={"/title.png"} alt={"Title"} />
             </Box>
@@ -119,10 +117,10 @@ export default function AppShell(props: { children: React.ReactNode }) {
           <List>
             {links.map((link) => (
               <ListItem key={link.label} disablePadding>
-                <ListItemButton LinkComponent={Link} href={link.href} selected={link.href === pathname}>
+                <ListItemButtonLink to={link.href} selected={link.href === pathname}>
                   <ListItemIcon>{link.icon}</ListItemIcon>
                   <ListItemText primary={link.label} />
-                </ListItemButton>
+                </ListItemButtonLink>
               </ListItem>
             ))}
           </List>

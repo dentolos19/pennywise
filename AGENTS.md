@@ -4,8 +4,8 @@ Pennywise is a financial literacy app for teenagers with lessons, a rewards shop
 
 ## Commands
 
-- `just setup`: Install packages.
-- `just install`: Install packages from the frozen lockfile.
+- `just setup`: Install packages and generate the route tree.
+- `just install`: Do the same from the frozen lockfile.
 - `just start`: Run the app with a local D1 database through `alchemy dev` on port 3000.
 - `just check`: Lint, format, and type check with Bun.
 - `just test`: Run the Bun tests in `tests/` against in-memory SQLite.
@@ -17,14 +17,14 @@ Pennywise is a financial literacy app for teenagers with lessons, a rewards shop
 
 ## Stack
 
-Vinext (Next.js App Router on Vite) on Cloudflare Workers with D1, deployed with Alchemy and Infisical, with React 19, MUI with Tailwind CSS, Drizzle ORM, Better Auth, the AI SDK with OpenRouter, and Bun.
+TanStack Start on Cloudflare Workers with D1, deployed with Alchemy and Infisical, with React 19, MUI with Tailwind CSS, Drizzle ORM, Better Auth, the AI SDK with OpenRouter, and Bun.
 
 ## Rules
 
-- Keep the Next.js App Router code on Vinext and MUI instead of migrating to TanStack Start and shadcn/ui. See [0001](docs/decisions/0001-vinext-and-mui.md).
+- Keep MUI with Tailwind CSS instead of migrating to shadcn/ui. See [0006](docs/decisions/0006-tanstack-start.md).
 - Declare Worker bindings and secrets in [`alchemy.run.ts`](alchemy.run.ts), list each secret in `.env.template`, and add it to the `dev` and `prod` environments of the `pennywise` Infisical project. See [0002](docs/decisions/0002-alchemy-and-infisical.md).
 - Define the database schema in [`src/lib/database/schema.ts`](src/lib/database/schema.ts) and generate migrations into `migrations/` with `bun x drizzle-kit generate`. Follow the SQLite conventions in [Local Development](docs/guides/development.md#database). See [0003](docs/decisions/0003-d1-database.md).
-- Server actions must resolve the user with `requireUserId` from [`src/lib/auth.ts`](src/lib/auth.ts) and check ownership before changing a record.
+- Put server functions in `src/lib/functions/` with the `requireUser` middleware, and check ownership in the statement that changes a record.
 
 ## Documentation
 

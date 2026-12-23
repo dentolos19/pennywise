@@ -1,6 +1,6 @@
 # 0001. Vinext and MUI
 
-- Status: Superseded in part by 0002
+- Status: Superseded by [0006](0006-tanstack-start.md), except MUI
 - Date: 2026-11-28
 
 ## Context

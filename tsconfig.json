@@ -1,18 +1,21 @@
 {
   "include": ["src", "tests", "*.config.ts", "alchemy.run.ts"],
   "compilerOptions": {
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "skipLibCheck": true,
-    "types": ["bun", "vite/client", "@cloudflare/workers-types"],
-    "strict": true,
-    "noEmit": true,
+    "target": "es2022",
     "module": "esnext",
     "moduleResolution": "bundler",
-    "isolatedModules": true,
-    "allowImportingTsExtensions": true,
-    "jsx": "preserve",
+    "strict": true,
+    "jsx": "react-jsx",
     "paths": {
       "#/*": ["./src/*"]
-    }
+    },
+    "types": ["bun", "vite/client", "@cloudflare/workers-types"],
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
   }
 }
