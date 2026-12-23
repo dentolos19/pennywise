@@ -21,6 +21,7 @@ export function rateLimit() {
 }
 
 export const chatLimit = rateLimit();
+export const postLimit = rateLimit();
 
 mock.module("cloudflare:workers", () => ({
   env: {
@@ -29,5 +30,6 @@ mock.module("cloudflare:workers", () => ({
     CHAT_LIMIT: chatLimit,
     DATABASE: binding,
     OPENROUTER_API_KEY: "test-key",
+    POST_LIMIT: postLimit,
   },
 }));

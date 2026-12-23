@@ -7,7 +7,7 @@ export const recordId = z.string().max(64);
 export const postInput = z.object({
   content: z.string().trim().min(1).max(5000),
   mediaUrl: z
-    .url({ protocol: /^https?$/ })
+    .url({ protocol: /^https$/ })
     .max(2048)
     .optional(),
 });

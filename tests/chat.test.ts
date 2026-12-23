@@ -64,6 +64,17 @@ test("chat rejects an oversized conversation", async () => {
   expect(response.status).toBe(413);
 });
 
+test("chat rejects cross-origin browser requests", async () => {
+  const response = await respondToChat(
+    new Request("http://localhost/api/chat", {
+      method: "POST",
+      headers: { cookie: invalidCookie, origin: "https://evil.example" },
+      body: JSON.stringify({ messages: [message("user", text("hello"))] }),
+    }),
+  );
+  expect(response.status).toBe(403);
+});
+
 test("chat limits each signed-in user and answers 429 before contacting the AI provider", async () => {
   const cookie = await signUp("chat-limit@example.com");
   chatLimit.counts.clear();

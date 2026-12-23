@@ -42,6 +42,11 @@ function textMessages(messages: UIMessage[]) {
 }
 
 export async function respondToChat(request: Request) {
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) {
+    return Response.json({ error: "Cross-origin request rejected." }, { status: 403 });
+  }
+
   const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session?.user?.id) return Response.json({ error: "Authentication required." }, { status: 401 });
 

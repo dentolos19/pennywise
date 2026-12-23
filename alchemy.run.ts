@@ -76,6 +76,8 @@ export const App = Cloudflare.Website.Vite(
         AUTH_LIMIT: Cloudflare.RateLimit("AUTH_LIMIT", { namespaceId: 1501, simple: { limit: 10, period: 60 } }),
         // Caps each signed-in user's chat requests, since every one spends OpenRouter credits.
         CHAT_LIMIT: Cloudflare.RateLimit("CHAT_LIMIT", { namespaceId: 1500, simple: { limit: 10, period: 60 } }),
+        // Caps each signed-in user's community post changes to prevent feed spam.
+        POST_LIMIT: Cloudflare.RateLimit("POST_LIMIT", { namespaceId: 1502, simple: { limit: 10, period: 60 } }),
         DATABASE: yield* Database,
       },
     };

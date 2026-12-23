@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from "bun:test";
 
-import { limitAuthRequest } from "#/lib/rate-limit.server";
+import { limitAuthRequest, limitUserAction, RateLimitError } from "#/lib/rate-limit.server";
 
 import { rateLimit } from "./environment";
 
@@ -37,4 +37,13 @@ test("a failing limiter allows the request", async () => {
   expect(await limitAuthRequest(request("/sign-in/email"), broken)).toBeUndefined();
   expect(log).toHaveBeenCalledTimes(1);
   log.mockRestore();
+});
+
+test("user actions throw a RateLimitError once a user is over the limit", async () => {
+  const limiter = rateLimit();
+  limiter.allowed = 1;
+  await limitUserAction(limiter, "alice", "Too many posts.");
+  await expect(limitUserAction(limiter, "alice", "Too many posts.")).rejects.toThrow(RateLimitError);
+  await expect(limitUserAction(limiter, "alice", "Too many posts.")).rejects.toThrow("Too many posts.");
+  await limitUserAction(limiter, "bob", "Too many posts.");
 });

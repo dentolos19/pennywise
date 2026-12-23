@@ -88,6 +88,7 @@ test("writes accept only the fields a user may set, so a record cannot be moved 
 
   expect(() => postInput.parse({ content: " " })).toThrow();
   expect(() => postInput.parse({ content: "Hello", mediaUrl: "javascript:alert(1)" })).toThrow();
+  expect(() => postInput.parse({ content: "Hello", mediaUrl: "http://example.com/image.png" })).toThrow();
   expect(() => expenseInput.parse({ ...expense, cost: Number.NaN })).toThrow();
   expect(() => expenseInput.parse({ ...expense, date: "soon" })).toThrow();
   expect(() => expenseInput.parse({ ...expense, date: null })).toThrow();

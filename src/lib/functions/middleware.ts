@@ -1,7 +1,8 @@
 import { createMiddleware } from "@tanstack/react-start";
-import { getRequestHeaders } from "@tanstack/react-start/server";
+import { getRequestHeaders, setResponseHeader, setResponseStatus } from "@tanstack/react-start/server";
 
 import { requireUserId } from "#/lib/auth";
+import { RateLimitError } from "#/lib/rate-limit.server";
 
 /**
  * Gives a server function the signed-in user's ID and rejects everyone else. The browser receives whatever a server
@@ -13,6 +14,11 @@ export const requireUser = createMiddleware({ type: "function" }).server(async (
   try {
     return await next({ context: { userId } });
   } catch (error) {
+    if (error instanceof RateLimitError) {
+      setResponseHeader("Retry-After", "60");
+      setResponseStatus(429);
+      throw error;
+    }
     const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
     console.error(
       JSON.stringify({ event: "server_function_failed", function: serverFnMeta.name, userId, reason: String(cause) }),
