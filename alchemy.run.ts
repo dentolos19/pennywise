@@ -30,15 +30,12 @@ const names = Effect.gen(function* () {
 const secret = (key: string) => Config.Redacted(key);
 
 /** Only production is protected, so a test stage can still be destroyed. */
-const protectProduction = Effect.gen(function* () {
-  const { stage } = yield* Stack;
-  return stage === productionStage;
-});
+const protectProduction = Alchemy.RemovalPolicy.protect(Effect.map(Stack, ({ stage }) => stage === productionStage));
 
 export const Database = Effect.gen(function* () {
   const name = yield* names;
   return yield* Cloudflare.D1.Database("Database", { name: name(), migrations: "./migrations" }).pipe(
-    Alchemy.RemovalPolicy.protect(protectProduction),
+    protectProduction,
   );
 });
 
@@ -115,12 +112,13 @@ export default Alchemy.Stack(
           ),
   },
   Effect.gen(function* () {
+    const { stage } = yield* Stack;
     // A Worker can hold Durable Object data, so production refuses a plan that would replace or delete it.
-    const app = yield* App.pipe(Alchemy.RemovalPolicy.protect(protectProduction));
+    const app = yield* App.pipe(protectProduction);
     // The cache namespace of the Vinext app this one replaced. Production protected it, and Alchemy refuses a plan that
     // removes a protected resource, so it stays declared without protection for one deployment. After that deployment,
     // delete this line and the next one removes the namespace. See decision 0006.
-    yield* Cloudflare.KV.Namespace("AppIsrCache");
+    if (stage === productionStage) yield* Cloudflare.KV.Namespace("AppIsrCache");
     return { url: app.url };
   }),
 );
