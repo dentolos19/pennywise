@@ -63,7 +63,7 @@
     "name": "Investor in Training",
     "description": "Learn the ropes of investing with concepts like diversification and mutual funds.",
     "points": 2000,
-    "imageUrl": "/assets/investor.png",
+    "imageUrl": "/assets/investor.jpg",
     "questions": [
       {
         "statement": "What does the term 'diversification' mean in investing?",
