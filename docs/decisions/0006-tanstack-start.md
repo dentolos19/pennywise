@@ -20,10 +20,7 @@ Run the app on TanStack Start with the same configuration as Facilix, and keep M
 
 ### Removing the Cache Namespace
 
-`Website.Vinext` created the `AppIsrCache` KV namespace, and production protected it. Alchemy refuses a plan that removes a protected resource, so removal takes two deployments:
-
-1. `alchemy.run.ts` still declares `AppIsrCache`, without protection. This deployment unbinds the namespace from the Worker and lifts its protection.
-2. Delete that line. The next deployment deletes the namespace, which holds only cached responses.
+`Website.Vinext` created the `AppIsrCache` KV namespace, and production protected it. Alchemy refuses a plan that removes a protected resource, so removal took two deployments: the first declared the namespace without protection, and the second dropped the declaration and deleted it. It held only cached responses.
 
 ### Alternatives Considered
 

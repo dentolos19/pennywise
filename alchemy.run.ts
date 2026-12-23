@@ -112,13 +112,8 @@ export default Alchemy.Stack(
           ),
   },
   Effect.gen(function* () {
-    const { stage } = yield* Stack;
     // A Worker can hold Durable Object data, so production refuses a plan that would replace or delete it.
     const app = yield* App.pipe(protectProduction);
-    // The cache namespace of the Vinext app this one replaced. Production protected it, and Alchemy refuses a plan that
-    // removes a protected resource, so it stays declared without protection for one deployment. After that deployment,
-    // delete this line and the next one removes the namespace. See decision 0006.
-    if (stage === productionStage) yield* Cloudflare.KV.Namespace("AppIsrCache");
     return { url: app.url };
   }),
 );

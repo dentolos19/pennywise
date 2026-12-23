@@ -1,6 +1,6 @@
 # Deployment
 
-[Alchemy](https://alchemy.run) deploys every Cloudflare resource from [`alchemy.run.ts`](../../alchemy.run.ts): the `pennywise-app` Worker on `pennywise.dennise.me`, built by `Website.Vite`, and the D1 database. It builds the app, applies the migrations in `migrations/` to D1, and creates or updates everything in one step. See [0002](../decisions/0002-alchemy-and-infisical.md) and [0006](../decisions/0006-tanstack-start.md), which also covers removing the unused `AppIsrCache` namespace.
+[Alchemy](https://alchemy.run) deploys every Cloudflare resource from [`alchemy.run.ts`](../../alchemy.run.ts): the `pennywise-app` Worker on `pennywise.dennise.me`, built by `Website.Vite`, and the D1 database. It builds the app, applies the migrations in `migrations/` to D1, and creates or updates everything in one step. See [0002](../decisions/0002-alchemy-and-infisical.md) and [0006](../decisions/0006-tanstack-start.md).
 
 | Command                           | Action                                                               |
 | --------------------------------- | -------------------------------------------------------------------- |
