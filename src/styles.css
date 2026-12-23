@@ -7,32 +7,53 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @plugin "@tailwindcss/typography";
 
-/* The concept notice stays on screen, so the page leaves room for it. */
+/* The colors of `theme.ts` as utilities, such as `bg-surface` and `text-muted`. */
+@theme inline {
+  --color-coin: var(--mui-palette-warning-main);
+  --color-divider: var(--mui-palette-divider);
+  --color-error: var(--mui-palette-error-main);
+  --color-ground: var(--mui-palette-background-default);
+  --color-muted: var(--mui-palette-text-secondary);
+  --color-primary: var(--mui-palette-primary-main);
+  --color-success: var(--mui-palette-success-main);
+  --color-surface: var(--mui-palette-background-paper);
+  --color-track: #2b3e4e;
+}
+
+/*
+ * The bars that stay on screen. The concept notice is on every page, and phones get a header and a navigation bar when
+ * signed in. Anything pinned to the bottom or sized to the screen subtracts them.
+ */
 :root {
   --concept-notice-height: 1.75rem;
+  --header-height: 3.5rem;
+  --navigation-height: 4rem;
+  --bottom-height: calc(var(--concept-notice-height) + var(--navigation-height));
+}
+
+@media (width >= 48rem) {
+  :root {
+    --header-height: 0rem;
+    --navigation-height: 0rem;
+  }
 }
 
 body {
-  height: calc(100dvh - var(--concept-notice-height));
-}
-
-/* A page taller than the screen scrolls its last line clear of the notice. */
-main {
-  position: relative;
-}
-
-main::after {
-  content: "";
-  width: 1px;
-  height: var(--concept-notice-height);
-  position: absolute;
-  top: 100%;
+  min-height: 100dvh;
+  padding-bottom: var(--concept-notice-height);
+  display: flex;
+  flex-direction: column;
 }
 
 @layer components {
-  :is(a, button, [role="button"], [role="tab"]):focus-visible {
-    outline: 2px solid currentColor;
+  :is(a, button, summary, [role="button"], [role="tab"]):focus-visible {
+    outline: 2px solid var(--mui-palette-primary-main);
     outline-offset: 2px;
+  }
+
+  .MuiButton-contained:focus-visible,
+  .MuiFab-root:focus-visible {
+    outline-color: var(--mui-palette-text-primary);
   }
 
   .MuiCardActionArea-root:focus-visible,

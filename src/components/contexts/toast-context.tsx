@@ -29,8 +29,9 @@ export default function ToastProvider(props: { children: React.ReactNode }) {
   const toast = state.toasts[0];
 
   const addToast = (props: ToastProps) => {
+    // A newer message closes the one on screen, and shows once that one is gone.
     setState((current) => ({
-      open: current.toasts.length ? current.open : true,
+      open: current.toasts.length === 0,
       toasts: [...current.toasts, { ...props, key: Date.now() }],
     }));
   };
@@ -52,12 +53,19 @@ export default function ToastProvider(props: { children: React.ReactNode }) {
         open={state.open}
         autoHideDuration={5000}
         onClose={handleClose}
-        sx={{ bottom: { xs: 36, sm: 52 } }}
+        // At the top, where it covers neither the navigation nor the add button.
+        anchorOrigin={{ horizontal: "center", vertical: "top" }}
+        className={"top-[calc(var(--header-height)+1rem)]"}
         slotProps={{
           transition: { onExited: handleExited },
         }}
       >
-        <Alert variant={"filled"} severity={toast?.severity} onClose={handleClose}>
+        <Alert
+          className={"items-center border-divider bg-track text-base shadow-lg"}
+          variant={"outlined"}
+          severity={toast?.severity}
+          onClose={handleClose}
+        >
           {toast?.message}
         </Alert>
       </Snackbar>

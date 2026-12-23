@@ -1,5 +1,6 @@
 export { cn } from "cn";
 
-export function timeout(delay: number) {
-  return new Promise((res) => setTimeout(res, delay));
+/** A page's `head` with its title. */
+export function pageHead(title: string) {
+  return () => ({ meta: [{ title: `${title} | Pennywise` }] });
 }

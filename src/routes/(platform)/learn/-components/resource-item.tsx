@@ -1,20 +1,24 @@
-import { Button, Card, CardActions, CardContent, CardMedia, Typography } from "@mui/material";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import { Card, CardActionArea, Typography } from "@mui/material";
 
-export default function ResourceItem(props: { name: string; description: string; url: string; imageUrl: string }) {
+export default function ResourceItem(props: { name: string; description: string; url: string }) {
   return (
-    <Card className={"flex flex-col"}>
-      <CardMedia className={"h-[150px]"} image={props.imageUrl} role={"presentation"} />
-      <CardContent className={"flex-1"}>
-        <Typography className={"text-2xl"} component={"h2"} gutterBottom>
-          {props.name}
-        </Typography>
-        <Typography color={"textSecondary"}>{props.description}</Typography>
-      </CardContent>
-      <CardActions>
-        <Button aria-label={`Read more about ${props.name}`} target={"_blank"} rel={"noreferrer"} href={props.url}>
-          Read More
-        </Button>
-      </CardActions>
+    <Card className={"rounded-2xl border border-divider"} component={"li"}>
+      <CardActionArea className={"flex items-start gap-4 p-5"} href={props.url} rel={"noreferrer"} target={"_blank"}>
+        <div className={"min-w-0 flex-1"}>
+          <Typography className={"text-lg font-bold"} component={"h2"}>
+            {props.name}
+          </Typography>
+          <Typography className={"mt-1"} color={"textSecondary"}>
+            {props.description}
+          </Typography>
+          <Typography className={"mt-3 text-sm text-primary"}>
+            {new URL(props.url).hostname.replace("www.", "")}
+            <span className={"sr-only"}> (opens in a new tab)</span>
+          </Typography>
+        </div>
+        <OpenInNewIcon className={"mt-1 text-muted"} fontSize={"small"} aria-hidden />
+      </CardActionArea>
     </Card>
   );
 }

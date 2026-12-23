@@ -1,9 +1,9 @@
-import { Box, CircularProgress } from "@mui/material";
+import { CircularProgress } from "@mui/material";
 
 export default function Loading() {
   return (
-    <Box className={"grid size-full place-items-center"}>
+    <div className={"grid min-h-[60dvh] flex-1 place-items-center"}>
       <CircularProgress aria-label={"Loading"} />
-    </Box>
+    </div>
   );
 }

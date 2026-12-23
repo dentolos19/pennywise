@@ -3,7 +3,7 @@ export default function ConceptNotice() {
   return (
     <aside
       aria-label="Notice"
-      className="fixed inset-x-0 bottom-0 z-1000 flex h-(--concept-notice-height) items-center justify-center bg-neutral-900 px-2 text-center text-xs font-medium text-white"
+      className="fixed inset-x-0 bottom-0 z-1000 flex h-(--concept-notice-height) items-center justify-center border-t border-divider bg-ground px-2 text-center text-xs font-medium"
     >
       Concept app. Not for use in real situations.
     </aside>

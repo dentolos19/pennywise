@@ -6,6 +6,8 @@ import { type FormEvent, type ReactNode, useState } from "react";
  */
 export default function Form(props: {
   className?: string;
+  /** Skips the browser's own messages, for a form that shows its own beside each field. */
+  noValidate?: boolean;
   onSubmit: (data: FormData) => Promise<void>;
   children: (pending: boolean) => ReactNode;
 }) {
@@ -23,7 +25,7 @@ export default function Form(props: {
   };
 
   return (
-    <form className={props.className} onSubmit={handleSubmit}>
+    <form className={props.className} noValidate={props.noValidate} onSubmit={handleSubmit}>
       {props.children(pending)}
     </form>
   );

@@ -1,11 +1,13 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "@mui/material";
 import { useId, useState } from "react";
 
-/** Asks before deleting something. `onConfirm` reports its own failure, and the dialog closes either way. */
+/** Asks before deleting something or spending points. `onConfirm` reports its own failure, and the dialog closes either way. */
 export default function ConfirmDialog(props: {
   open: boolean;
   title: string;
   message: string;
+  /** The action's name, when it is not a deletion. */
+  confirmLabel?: string;
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }) {
@@ -32,12 +34,17 @@ export default function ConfirmDialog(props: {
       <DialogContent>
         <DialogContentText id={`${id}-message`}>{props.message}</DialogContentText>
       </DialogContent>
-      <DialogActions>
+      <DialogActions className={"px-6 pb-5"}>
         <Button color={"inherit"} disabled={pending} onClick={handleClose} autoFocus>
           Cancel
         </Button>
-        <Button variant={"contained"} color={"error"} loading={pending} onClick={handleConfirm}>
-          Delete
+        <Button
+          variant={"contained"}
+          color={props.confirmLabel ? "primary" : "error"}
+          loading={pending}
+          onClick={handleConfirm}
+        >
+          {props.confirmLabel ?? "Delete"}
         </Button>
       </DialogActions>
     </Dialog>

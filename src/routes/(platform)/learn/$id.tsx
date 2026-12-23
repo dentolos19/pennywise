@@ -1,188 +1,269 @@
-import { Box, Button, Card, CardActionArea, Chip, Paper, Typography } from "@mui/material";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import CancelIcon from "@mui/icons-material/Cancel";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import { Alert, Button, Typography } from "@mui/material";
+import { createFileRoute } from "@tanstack/react-router";
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useAuth } from "#/components/contexts/auth-context";
-import { useToast } from "#/components/contexts/toast-context";
 import NotFound from "#/components/not-found";
 import { ButtonLink } from "#/components/ui/links";
+import { Page } from "#/components/ui/page";
+import Points from "#/components/ui/points";
+import Question from "#/components/ui/question";
 import lessons from "#/data/lessons.json";
-import { completeLessonAction } from "#/lib/functions/rewards";
-import { timeout } from "#/lib/utils";
+import { completeLessonAction, getPassedLessonsAction } from "#/lib/functions/rewards";
+import { formatPoints } from "#/lib/money";
+import { useLoad } from "#/lib/use-load";
+import { cn } from "#/lib/utils";
+
+const find = (id: string) => lessons.find((lesson) => lesson.id === id);
 
 export const Route = createFileRoute("/(platform)/learn/$id")({
-  component: Page,
+  head: ({ params }) => ({ meta: [{ title: `${find(params.id)?.name ?? "Page Not Found"} | Pennywise` }] }),
+  component: LessonPage,
 });
 
-function Page() {
+function LessonPage() {
   const { id } = Route.useParams();
-  const lesson = lessons.find((lesson) => lesson.id === id);
+  const lesson = find(id);
   return lesson ? <Quiz key={id} lesson={lesson} /> : <NotFound />;
 }
 
-function Quiz({ lesson }: { lesson: (typeof lessons)[number] }) {
-  const navigate = useNavigate();
-  const auth = useAuth();
-  const toast = useToast();
+type Lesson = (typeof lessons)[number];
 
+function Quiz({ lesson }: { lesson: Lesson }) {
   const [phase, setPhase] = useState<"start" | "questions" | "end">("start");
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const [correctAnswers, setCorrectAnswers] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
-  const [showAnswers, setShowAnswers] = useState(false);
-  const [rewardStatus, setRewardStatus] = useState<"pending" | "awarded" | "failed">("pending");
-  const answering = useRef(false);
+  const [index, setIndex] = useState(0);
 
-  const createAnswerHandler = (choiceIndex: number) => {
-    return () => {
-      if (answering.current) return;
-      answering.current = true;
-      const isCorrect = choiceIndex === lesson.questions[questionIndex].answerIndex;
-      const submittedAnswers = [...answers, choiceIndex];
-      setAnswers(submittedAnswers);
-      if (isCorrect) setCorrectAnswers((prev) => prev + 1);
-      setShowAnswers(true);
-      timeout(1000).then(() => {
-        answering.current = false;
-        setShowAnswers(false);
-        if (questionIndex === lesson.questions.length - 1) {
-          setPhase("end");
-          if (correctAnswers + Number(isCorrect) !== lesson.questions.length) return;
-          if (!auth.user) {
-            setRewardStatus("failed");
-            return;
-          }
-          completeLessonAction({ data: { id: lesson.id, answers: submittedAnswers } })
-            .then(() => {
-              setRewardStatus("awarded");
-              toast.show({
-                message: `You have earned ${lesson.points} points!`,
-                severity: "info",
-              });
-              void auth.refresh();
-            })
-            .catch(() => setRewardStatus("failed"));
-        } else {
-          setQuestionIndex((prev) => prev + 1);
-        }
-      });
-    };
-  };
-
-  const handleComplete = () => {
-    void navigate({ to: "/app" });
+  const handleNext = () => {
+    if (index === lesson.questions.length - 1) setPhase("end");
+    else setIndex(index + 1);
   };
 
   const handleReset = () => {
-    setPhase("start");
-    setQuestionIndex(0);
-    setCorrectAnswers(0);
+    setPhase("questions");
     setAnswers([]);
-    answering.current = false;
-    setRewardStatus("pending");
+    setIndex(0);
   };
 
-  if (phase === "start")
-    return (
-      <Box className={"grid h-full place-items-center py-4"}>
-        <Paper className={"w-[90%] p-8 md:w-[80%] lg:w-[60%] xl:w-[40%]"} variant={"outlined"}>
-          <Box className={"flex flex-col gap-4 text-center"}>
-            <Box>
-              <Typography className={"text-4xl font-bold"} component={"h1"} gutterBottom>
-                {lesson.name}
-              </Typography>
-              <Typography color={"textSecondary"}>{lesson.description}</Typography>
-              <Chip className={"mt-4"} label={`${lesson.points} Points`} />
-            </Box>
-            <Button variant={"contained"} color={"primary"} onClick={() => setPhase("questions")}>
+  if (phase === "start") return <Start lesson={lesson} onStart={() => setPhase("questions")} />;
+  if (phase === "end") return <Result lesson={lesson} answers={answers} onReset={handleReset} />;
+
+  const question = lesson.questions[index];
+  const answer = answers.at(index);
+
+  return (
+    <Panel>
+      <div className={"mb-6"}>
+        <Typography className={"mb-2 text-sm"} color={"textSecondary"}>
+          Question {index + 1} of {lesson.questions.length}
+        </Typography>
+        <div className={"flex gap-1.5"} aria-hidden>
+          {lesson.questions.map((item, position) => (
+            <span
+              key={item.statement}
+              className={cn(
+                "h-1.5 flex-1 rounded-full bg-track",
+                position === index && "bg-primary",
+                position < answers.length && (answers[position] === item.answerIndex ? "bg-success" : "bg-error"),
+              )}
+            />
+          ))}
+        </div>
+      </div>
+      <Question
+        key={index}
+        heading={"h1"}
+        question={question}
+        answer={answer}
+        onAnswer={(choice) => setAnswers([...answers, choice])}
+      />
+      {/* The space is always there, so answering does not move the choices. */}
+      <div className={"mt-6 flex min-h-11 flex-wrap items-center justify-between gap-4"} aria-live={"polite"}>
+        {answer !== undefined && (
+          <>
+            <Typography className={"font-semibold"}>
+              {answer === question.answerIndex ? "Correct!" : "Not quite. The correct answer is marked."}
+            </Typography>
+            <Button className={"max-sm:w-full"} variant={"contained"} onClick={handleNext} autoFocus>
+              {index === lesson.questions.length - 1 ? "See Results" : "Next Question"}
+            </Button>
+          </>
+        )}
+      </div>
+    </Panel>
+  );
+}
+
+function Panel(props: { children: ReactNode }) {
+  return (
+    <Page className={"my-auto max-w-2xl"}>
+      <div className={"rounded-2xl border border-divider bg-surface p-5 sm:p-8"}>{props.children}</div>
+    </Page>
+  );
+}
+
+function Start(props: { lesson: Lesson; onStart: () => void }) {
+  const { lesson } = props;
+  const passed = useLoad(getPassedLessonsAction).data?.find((item) => item.id === lesson.id);
+
+  return (
+    <Page className={"my-auto max-w-2xl"}>
+      <div className={"overflow-hidden rounded-2xl border border-divider bg-surface"}>
+        <img className={"h-44 w-full object-cover sm:h-56"} src={lesson.imageUrl} alt={""} />
+        <div className={"p-5 sm:p-8"}>
+          <Typography className={"text-3xl font-bold tracking-tight"} component={"h1"}>
+            {lesson.name}
+          </Typography>
+          <Typography className={"mt-2"} color={"textSecondary"}>
+            {lesson.description}
+          </Typography>
+          <Typography className={"mt-6"} component={"div"}>
+            {passed?.earnedToday ? (
+              "You already earned this lesson's points today. You can still practice."
+            ) : (
+              <>
+                Answer all {lesson.questions.length} questions correctly to earn <Points value={lesson.points} />.
+              </>
+            )}
+          </Typography>
+          <div className={"mt-6 flex flex-wrap gap-2"}>
+            <Button className={"max-sm:w-full"} variant={"contained"} onClick={props.onStart}>
               Begin
             </Button>
-          </Box>
-        </Paper>
-      </Box>
-    );
+            <ButtonLink className={"max-sm:w-full"} color={"inherit"} to={"/learn"}>
+              All Lessons
+            </ButtonLink>
+          </div>
+        </div>
+      </div>
+    </Page>
+  );
+}
 
-  if (phase === "end" && correctAnswers === lesson.questions.length)
-    return (
-      <Box className={"grid h-full place-items-center py-4"}>
-        <Paper className={"w-[90%] p-8 md:w-[80%] lg:w-[60%] xl:w-[40%]"} variant={"outlined"}>
-          <Box className={"flex flex-col gap-4 text-center"}>
-            <Typography className={"text-4xl font-bold"} component={"h1"} gutterBottom>
-              You Passed!
+function Result(props: { lesson: Lesson; answers: number[]; onReset: () => void }) {
+  const { answers, lesson } = props;
+  const auth = useAuth();
+  const [reward, setReward] = useState<{ status: "pending" | "failed" | "done"; earned?: number }>({
+    status: "pending",
+  });
+  const heading = useRef<HTMLHeadingElement>(null);
+  const submitted = useRef(false);
+
+  const missed = lesson.questions
+    .map((question, index) => ({ answer: answers[index], question }))
+    .filter(({ answer, question }) => answer !== question.answerIndex);
+  const passed = missed.length === 0;
+
+  const submit = async () => {
+    setReward({ status: "pending" });
+    try {
+      const { earned } = await completeLessonAction({ data: { id: lesson.id, answers } });
+      setReward({ status: "done", earned });
+      if (earned) void auth.refresh();
+    } catch {
+      setReward({ status: "failed" });
+    }
+  };
+
+  const finish = useEffectEvent(() => {
+    heading.current?.focus();
+    if (!passed || submitted.current) return;
+    submitted.current = true;
+    void submit();
+  });
+
+  useEffect(() => finish(), []);
+
+  return (
+    <Panel>
+      <Typography
+        ref={heading}
+        className={"text-3xl font-bold tracking-tight outline-none"}
+        component={"h1"}
+        tabIndex={-1}
+      >
+        {passed ? "You Passed!" : "Not Quite"}
+      </Typography>
+      <Typography className={"mt-2 text-lg"} color={"textSecondary"}>
+        You answered {lesson.questions.length - missed.length} of {lesson.questions.length} questions correctly.
+      </Typography>
+      {passed ? (
+        <div className={"mt-6"} aria-live={"polite"}>
+          {reward.status === "failed" ? (
+            <Alert
+              severity={"error"}
+              variant={"outlined"}
+              action={
+                <Button color={"inherit"} onClick={() => void submit()}>
+                  Try Again
+                </Button>
+              }
+            >
+              Your points were not added.
+            </Alert>
+          ) : (
+            <Typography className={"text-lg"} component={"div"}>
+              {reward.status === "pending" ? (
+                "Adding your points..."
+              ) : reward.earned ? (
+                <>
+                  You earned <Points value={reward.earned} />.
+                </>
+              ) : (
+                `You already earned ${formatPoints(lesson.points)} from this lesson today. Come back tomorrow to earn them again.`
+              )}
             </Typography>
-            <Typography color={"textSecondary"}>
-              {rewardStatus === "awarded"
-                ? `Congratulations! You have earned ${lesson.points} points!`
-                : rewardStatus === "failed"
-                  ? "Unable to add points. Please try again."
-                  : "Adding your points..."}
-            </Typography>
-            {rewardStatus === "failed" && (
-              <Button variant={"outlined"} onClick={handleReset}>
-                Try Again
-              </Button>
-            )}
-            <Button variant={"contained"} color={"primary"} onClick={handleComplete}>
-              Home
-            </Button>
-          </Box>
-        </Paper>
-      </Box>
-    );
-  else if (phase === "end")
-    return (
-      <Box className={"grid h-full place-items-center py-4"}>
-        <Paper className={"w-[90%] p-8 md:w-[80%] lg:w-[60%] xl:w-[40%]"} variant={"outlined"}>
-          <Box className={"flex flex-col gap-4 text-center"}>
-            <Box>
-              <Typography className={"text-4xl font-bold"} component={"h1"} gutterBottom>
-                Not Quite!
-              </Typography>
-              <Typography color={"textSecondary"}>Keep going! You can always try again.</Typography>
-            </Box>
-            <Button variant={"contained"} color={"primary"} onClick={handleReset}>
+          )}
+        </div>
+      ) : (
+        <section className={"mt-6"}>
+          <Typography className={"text-lg font-semibold"} component={"h2"}>
+            Review What You Missed
+          </Typography>
+          <ul className={"mt-2 divide-y divide-divider"}>
+            {missed.map(({ answer, question }) => (
+              <li key={question.statement} className={"py-4"}>
+                <Typography className={"font-medium"}>{question.statement}</Typography>
+                <Typography className={"mt-2 flex items-start gap-2"} color={"textSecondary"}>
+                  <CancelIcon className={"mt-0.5 text-error"} fontSize={"small"} titleAccess={"Your answer"} />
+                  {question.choices[answer]}
+                </Typography>
+                <Typography className={"mt-1 flex items-start gap-2"}>
+                  <CheckCircleIcon
+                    className={"mt-0.5 text-success"}
+                    fontSize={"small"}
+                    titleAccess={"Correct answer"}
+                  />
+                  {question.choices[question.answerIndex]}
+                </Typography>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <div className={"mt-8 flex flex-wrap gap-2"}>
+        {passed ? (
+          <>
+            <ButtonLink className={"max-sm:w-full"} variant={"contained"} to={"/learn"}>
+              All Lessons
+            </ButtonLink>
+            <ButtonLink className={"max-sm:w-full"} color={"inherit"} to={"/shop"}>
+              Go to Shop
+            </ButtonLink>
+          </>
+        ) : (
+          <>
+            <Button className={"max-sm:w-full"} variant={"contained"} onClick={props.onReset}>
               Try Again
             </Button>
-            <ButtonLink variant={"outlined"} color={"secondary"} to={"/app"}>
-              Home
+            <ButtonLink className={"max-sm:w-full"} color={"inherit"} to={"/learn"}>
+              All Lessons
             </ButtonLink>
-          </Box>
-        </Paper>
-      </Box>
-    );
-
-  if (phase === "questions")
-    return (
-      <Box className={"grid h-full place-items-center py-4"}>
-        <Paper className={"w-[90%] p-8 md:w-[80%] lg:w-[60%] xl:w-[40%]"} variant={"outlined"}>
-          <Box className={"flex flex-col gap-4"}>
-            <Typography className={"text-sm"} color={"textSecondary"} align={"center"}>
-              Question {questionIndex + 1} of {lesson.questions.length}
-            </Typography>
-            <Typography className={"text-center text-2xl font-bold"} component={"h1"}>
-              {lesson.questions[questionIndex].statement}
-            </Typography>
-            <Box className={"flex flex-col gap-2"}>
-              {lesson.questions[questionIndex].choices.map((choice, index) => (
-                <Card key={index}>
-                  <CardActionArea className={"p-4"} disabled={showAnswers} onClick={createAnswerHandler(index)}>
-                    <Typography
-                      color={
-                        showAnswers
-                          ? index === lesson.questions[questionIndex].answerIndex
-                            ? "success"
-                            : "error"
-                          : "textPrimary"
-                      }
-                    >
-                      {choice}
-                    </Typography>
-                  </CardActionArea>
-                </Card>
-              ))}
-            </Box>
-          </Box>
-        </Paper>
-      </Box>
-    );
+          </>
+        )}
+      </div>
+    </Panel>
+  );
 }

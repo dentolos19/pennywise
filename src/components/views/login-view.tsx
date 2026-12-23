@@ -1,8 +1,19 @@
-import { Box, Button, Link, Paper, TextField, Typography } from "@mui/material";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import {
+  Alert,
+  Button,
+  IconButton,
+  InputAdornment,
+  Link as MuiLink,
+  TextField,
+  type TextFieldProps,
+  Typography,
+} from "@mui/material";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { useAuth } from "#/components/contexts/auth-context";
-import { useToast } from "#/components/contexts/toast-context";
 import Form from "#/components/ui/form";
 
 /** Explains why Better Auth refused a sign-in or sign-up, given the fallback for the most likely reason. */
@@ -16,15 +27,18 @@ function explain(error: unknown, fallback: string) {
 
 export default function LoginView() {
   const auth = useAuth();
-  const toast = useToast();
-  const [phase, setPhase] = useState<"login" | "register">("login");
+  // The landing page's button is for new visitors, so it opens the sign-up form.
+  const signUp = useLocation({ select: (location) => location.state.signUp });
+  const [phase, setPhase] = useState<"login" | "register">(signUp ? "register" : "login");
+  const [error, setError] = useState<string>();
   const [mismatch, setMismatch] = useState(false);
+  const registering = phase === "register";
 
   const handleLogin = async (data: FormData) => {
     try {
-      await auth.login(String(data.get("email")), String(data.get("password")));
+      await auth.login(String(data.get("email")).trim(), String(data.get("password")));
     } catch (error) {
-      toast.show({ message: explain(error, "Incorrect email or password."), severity: "error" });
+      setError(explain(error, "Incorrect email or password."));
     }
   };
 
@@ -34,122 +48,120 @@ export default function LoginView() {
     setMismatch(mismatched);
     if (mismatched) return;
     try {
-      await auth.register(String(data.get("email")), password, String(data.get("name")));
+      await auth.register(String(data.get("email")).trim(), password, String(data.get("name")).trim());
     } catch (error) {
-      toast.show({
-        message: explain(error, "Unable to create your account. Check your details and try again."),
-        severity: "error",
-      });
+      setError(explain(error, "Unable to create your account. Check your details and try again."));
     }
   };
 
   return (
-    <Box className={"grid min-h-full place-items-center p-4"} component={"main"}>
-      <Paper className={"w-full max-w-96 p-8"} variant={"outlined"}>
-        {phase === "login" ? (
-          <Form key={"login"} className={"flex flex-col gap-4"} onSubmit={handleLogin}>
-            {(pending) => (
-              <>
-                <Typography className={"text-center text-2xl font-bold"} component={"h1"}>
-                  Welcome Back!
-                </Typography>
-                <Box className={"flex flex-col gap-2"}>
-                  <TextField
-                    variant={"filled"}
-                    type={"email"}
-                    name={"email"}
-                    label={"Email"}
-                    autoComplete={"email"}
-                    required
-                  />
-                  <TextField
-                    variant={"filled"}
-                    type={"password"}
-                    name={"password"}
-                    label={"Password"}
-                    autoComplete={"current-password"}
-                    required
-                  />
-                </Box>
-                <Box className={"flex flex-col gap-2"}>
-                  <Button variant={"contained"} type={"submit"} loading={pending}>
-                    Sign In
-                  </Button>
-                  <Typography className={"text-center"}>
-                    {"Don't"} have an account?{" "}
-                    <Link
-                      className={"min-h-10 align-baseline"}
-                      component={"button"}
-                      type={"button"}
-                      onClick={() => setPhase("register")}
-                    >
-                      Sign Up
-                    </Link>
-                  </Typography>
-                </Box>
-              </>
-            )}
-          </Form>
-        ) : (
-          <Form key={"register"} className={"flex flex-col gap-4"} onSubmit={handleRegister}>
-            {(pending) => (
-              <>
-                <Typography className={"text-center text-2xl font-bold"} component={"h1"}>
-                  Hello There!
-                </Typography>
-                <Box className={"flex flex-col gap-2"}>
-                  <TextField variant={"filled"} name={"name"} label={"Name"} autoComplete={"name"} required />
-                  <TextField
-                    variant={"filled"}
-                    type={"email"}
-                    name={"email"}
-                    label={"Email"}
-                    autoComplete={"email"}
-                    required
-                  />
-                  <TextField
-                    variant={"filled"}
-                    type={"password"}
-                    name={"password"}
-                    label={"Password"}
-                    helperText={"Use at least 8 characters."}
-                    autoComplete={"new-password"}
-                    slotProps={{ htmlInput: { minLength: 8, maxLength: 128 } }}
-                    required
-                  />
-                  <TextField
-                    variant={"filled"}
-                    type={"password"}
-                    name={"confirmPassword"}
-                    label={"Confirm Password"}
-                    error={mismatch}
-                    helperText={mismatch && "Passwords do not match."}
-                    autoComplete={"new-password"}
-                    onChange={() => setMismatch(false)}
-                    required
-                  />
-                </Box>
-                <Box className={"flex flex-col gap-2"}>
-                  <Button variant={"contained"} type={"submit"} loading={pending}>
-                    Sign Up
-                  </Button>
-                  <Typography className={"text-center"}>
-                    Have an account already?{" "}
-                    <Link
-                      className={"min-h-10 align-baseline"}
-                      component={"button"}
-                      type={"button"}
-                      onClick={() => setPhase("login")}
-                    >
-                      Sign In
-                    </Link>
-                  </Typography>
-                </Box>
-              </>
-            )}
-          </Form>
-        )}
-      </Paper>
-    </Box>
+    <main className={"flex flex-1 flex-col items-center justify-center px-4 py-10"}>
+      <Link className={"mb-8 rounded"} to={"/"}>
+        <img className={"h-12"} src={"/title.png"} width={226} height={48} alt={"Pennywise"} />
+      </Link>
+      <div className={"w-full max-w-md rounded-2xl border border-divider bg-surface p-6 sm:p-8"}>
+        <Typography className={"text-2xl font-bold"} component={"h1"}>
+          {registering ? "Create Your Account" : "Welcome Back"}
+        </Typography>
+        <Typography className={"mt-1 mb-6"} color={"textSecondary"}>
+          {registering
+            ? "Take lessons, earn points, and track what you spend."
+            : "Sign in to pick up where you left off."}
+        </Typography>
+        <Form
+          key={phase}
+          className={"flex flex-col gap-4"}
+          onSubmit={(data) => {
+            setError(undefined);
+            return registering ? handleRegister(data) : handleLogin(data);
+          }}
+        >
+          {(pending) => (
+            <>
+              {registering && (
+                <TextField
+                  name={"name"}
+                  label={"Name"}
+                  helperText={"Other people see this on your posts."}
+                  autoComplete={"name"}
+                  slotProps={{ htmlInput: { maxLength: 100, pattern: ".*\\S.*", title: "Enter a name." } }}
+                  required
+                />
+              )}
+              <TextField type={"email"} name={"email"} label={"Email"} autoComplete={"email"} required />
+              <PasswordField
+                name={"password"}
+                label={"Password"}
+                autoComplete={registering ? "new-password" : "current-password"}
+                {...(registering && {
+                  helperText: "Use at least 8 characters.",
+                  slotProps: { htmlInput: { minLength: 8, maxLength: 128 } },
+                })}
+              />
+              {registering && (
+                <PasswordField
+                  name={"confirmPassword"}
+                  label={"Confirm Password"}
+                  error={mismatch}
+                  helperText={mismatch && "Passwords do not match."}
+                  autoComplete={"new-password"}
+                  onChange={() => setMismatch(false)}
+                />
+              )}
+              {error && (
+                <Alert severity={"error"} variant={"outlined"}>
+                  {error}
+                </Alert>
+              )}
+              <Button variant={"contained"} type={"submit"} size={"large"} loading={pending}>
+                {registering ? "Sign Up" : "Sign In"}
+              </Button>
+            </>
+          )}
+        </Form>
+        <Typography className={"mt-4 text-center"} color={"textSecondary"}>
+          {registering ? "Already have an account?" : "New to Pennywise?"}{" "}
+          <MuiLink
+            className={"min-h-11 align-baseline font-semibold"}
+            component={"button"}
+            type={"button"}
+            onClick={() => {
+              setError(undefined);
+              setMismatch(false);
+              setPhase(registering ? "login" : "register");
+            }}
+          >
+            {registering ? "Sign In" : "Sign Up"}
+          </MuiLink>
+        </Typography>
+      </div>
+    </main>
+  );
+}
+
+function PasswordField({ slotProps, ...props }: TextFieldProps) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <TextField
+      {...props}
+      type={visible ? "text" : "password"}
+      slotProps={{
+        ...slotProps,
+        input: {
+          endAdornment: (
+            <InputAdornment position={"end"}>
+              <IconButton
+                aria-label={visible ? "Hide password" : "Show password"}
+                edge={"end"}
+                onClick={() => setVisible((current) => !current)}
+              >
+                {visible ? <VisibilityOffIcon /> : <VisibilityIcon />}
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
+      }}
+      required
+    />
   );
 }

@@ -26,4 +26,9 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof getRouter>;
   }
+
+  interface HistoryState {
+    /** Opens the sign-up form instead of the sign-in form for someone who is signed out. */
+    signUp?: boolean;
+  }
 }
