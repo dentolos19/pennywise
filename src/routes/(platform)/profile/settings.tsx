@@ -1,17 +1,20 @@
-import { Box, Button, Paper, TextField, Typography } from "@mui/material";
+import { Button, TextField } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
 import Form from "#/components/ui/form";
 import { ButtonLink } from "#/components/ui/links";
+import { Page, PageHeader } from "#/components/ui/page";
 import { authClient } from "#/lib/auth-client";
+import { pageHead } from "#/lib/utils";
 
 export const Route = createFileRoute("/(platform)/profile/settings")({
-  component: Page,
+  head: pageHead("Settings"),
+  component: SettingsPage,
 });
 
-function Page() {
+function SettingsPage() {
   const navigate = useNavigate();
   const auth = useAuth();
   const toast = useToast();
@@ -38,57 +41,47 @@ function Page() {
   };
 
   return (
-    <Box className={"grid h-full place-items-center p-4"}>
-      <Paper className={"w-full max-w-96 p-8"} variant={"elevation"}>
-        <Form className={"flex flex-col gap-4"} onSubmit={handleSave}>
-          {(pending) => (
-            <>
-              <Typography className={"text-center text-2xl font-bold"} component={"h1"}>
-                Settings
-              </Typography>
-              <Box className={"flex flex-col gap-2"}>
-                <TextField
-                  variant={"filled"}
-                  size={"small"}
-                  type={"text"}
-                  name={"name"}
-                  label={"Name"}
-                  autoComplete={"name"}
-                  defaultValue={user.name}
-                  required
-                />
-                <TextField
-                  variant={"filled"}
-                  size={"small"}
-                  type={"text"}
-                  name={"description"}
-                  label={"Description"}
-                  defaultValue={user.description}
-                  multiline
-                />
-                <TextField
-                  variant={"filled"}
-                  size={"small"}
-                  type={"email"}
-                  name={"email"}
-                  label={"Email"}
-                  helperText={"Your email cannot be changed."}
-                  value={user.email}
-                  disabled
-                />
-              </Box>
-              <Box className={"flex flex-col gap-2"}>
-                <Button variant={"contained"} type={"submit"} loading={pending}>
-                  Save Changes
-                </Button>
-                <ButtonLink variant={"outlined"} color={"secondary"} to={"/profile"}>
-                  Cancel
-                </ButtonLink>
-              </Box>
-            </>
-          )}
-        </Form>
-      </Paper>
-    </Box>
+    <Page className={"max-w-2xl"}>
+      <PageHeader title={"Settings"} />
+      <Form className={"flex flex-col gap-5"} onSubmit={handleSave}>
+        {(pending) => (
+          <>
+            <TextField
+              name={"name"}
+              label={"Name"}
+              helperText={"Other people see this on your posts."}
+              autoComplete={"name"}
+              defaultValue={user.name}
+              slotProps={{ htmlInput: { maxLength: 100, pattern: ".*\\S.*", title: "Enter a name." } }}
+              required
+            />
+            <TextField
+              name={"description"}
+              label={"Description"}
+              helperText={"Only you see this, on your profile."}
+              defaultValue={user.description}
+              slotProps={{ htmlInput: { maxLength: 1000 } }}
+              minRows={2}
+              multiline
+            />
+            <TextField
+              type={"email"}
+              label={"Email"}
+              helperText={"Your email cannot be changed."}
+              value={user.email}
+              disabled
+            />
+            <div className={"flex flex-wrap gap-2"}>
+              <Button className={"max-sm:w-full"} variant={"contained"} type={"submit"} loading={pending}>
+                Save Changes
+              </Button>
+              <ButtonLink className={"max-sm:w-full"} color={"inherit"} to={"/profile"}>
+                Cancel
+              </ButtonLink>
+            </div>
+          </>
+        )}
+      </Form>
+    </Page>
   );
 }

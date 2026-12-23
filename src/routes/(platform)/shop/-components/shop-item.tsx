@@ -1,21 +1,27 @@
-import { Button, Card, CardActions, CardContent, CardMedia, Chip, Typography } from "@mui/material";
+import { Button, Card, CardMedia, LinearProgress, Typography } from "@mui/material";
+import { useState } from "react";
 
 import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
-import Form from "#/components/ui/form";
+import ConfirmDialog from "#/components/ui/confirm-dialog";
+import Points from "#/components/ui/points";
+import type items from "#/data/shop.json";
 import { redeemItemAction } from "#/lib/functions/rewards";
+import { formatPoints } from "#/lib/money";
 
-export default function ShopItem(props: { name: string; description?: string; points: number; imageUrl: string }) {
+export default function ShopItem(props: { item: (typeof items)[number]; balance: number }) {
+  const { balance, item } = props;
   const auth = useAuth();
   const toast = useToast();
+  const [confirming, setConfirming] = useState(false);
+  const missing = item.points - balance;
 
   const handleRedeem = async () => {
-    if (!auth.user) return;
     try {
-      await redeemItemAction({ data: props.name });
+      await redeemItemAction({ data: item.name });
       await auth.refresh();
       toast.show({
-        message: "Demo redemption complete. Points were deducted; no item or email will be delivered.",
+        message: `${formatPoints(item.points)} deducted. This is a demo, so nothing will be delivered.`,
         severity: "success",
       });
     } catch {
@@ -24,26 +30,44 @@ export default function ShopItem(props: { name: string; description?: string; po
   };
 
   return (
-    <Card>
-      <Form className={"flex h-full flex-col"} onSubmit={handleRedeem}>
-        {(pending) => (
-          <>
-            <CardMedia className={"h-[150px]"} image={props.imageUrl} role={"presentation"} />
-            <CardContent className={"flex-1"}>
-              <Typography className={"text-2xl"} component={"h2"} gutterBottom>
-                {props.name}
+    <Card className={"flex flex-col rounded-2xl border border-divider"} component={"li"}>
+      <CardMedia className={"h-36"} component={"img"} image={item.imageUrl} loading={"lazy"} alt={""} />
+      <div className={"flex flex-1 flex-col p-5"}>
+        <Typography className={"text-xl font-bold"} component={"h2"}>
+          {item.name}
+        </Typography>
+        <Typography className={"mt-1 mb-5 flex-1"} color={"textSecondary"}>
+          {item.description}
+        </Typography>
+        <div className={"flex min-h-11 items-center justify-between gap-4"}>
+          <Points value={item.points} />
+          {missing > 0 ? (
+            <div className={"w-32 text-right"}>
+              <LinearProgress
+                aria-hidden
+                className={"h-1.5 rounded-full bg-track [&>.MuiLinearProgress-bar]:bg-coin"}
+                variant={"determinate"}
+                value={(Math.max(balance, 0) / item.points) * 100}
+              />
+              <Typography className={"mt-1.5 text-sm tabular-nums"} color={"textSecondary"}>
+                {missing.toLocaleString("en-US")} to go
               </Typography>
-              <Typography color={"textSecondary"}>{props.description}</Typography>
-            </CardContent>
-            <CardActions>
-              <Button aria-label={`Redeem ${props.name}`} type={"submit"} loading={pending}>
-                Redeem
-              </Button>
-              <Chip label={`${props.points} Points`} />
-            </CardActions>
-          </>
-        )}
-      </Form>
+            </div>
+          ) : (
+            <Button aria-label={`Redeem ${item.name}`} variant={"contained"} onClick={() => setConfirming(true)}>
+              Redeem
+            </Button>
+          )}
+        </div>
+      </div>
+      <ConfirmDialog
+        open={confirming}
+        title={`Redeem ${item.name}?`}
+        message={`This deducts ${formatPoints(item.points)} and leaves you with ${formatPoints(Math.max(-missing, 0))}. This is a demo, so nothing will be delivered.`}
+        confirmLabel={"Redeem"}
+        onConfirm={handleRedeem}
+        onClose={() => setConfirming(false)}
+      />
     </Card>
   );
 }

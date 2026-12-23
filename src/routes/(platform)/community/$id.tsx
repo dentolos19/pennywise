@@ -1,6 +1,6 @@
 import { Button } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useToast } from "#/components/contexts/toast-context";
 import Loading from "#/components/loading";
@@ -8,57 +8,34 @@ import NotFound from "#/components/not-found";
 import ConfirmDialog from "#/components/ui/confirm-dialog";
 import MessageView from "#/components/views/message-view";
 import { deletePostAction, getPostAction, updatePostAction } from "#/lib/functions/posts";
-import type { Post } from "#/lib/posts";
+import { useLoad } from "#/lib/use-load";
+import { pageHead } from "#/lib/utils";
 
 import PostForm from "./-components/post-form";
 
 export const Route = createFileRoute("/(platform)/community/$id")({
-  component: Page,
+  head: pageHead("Edit Post"),
+  component: EditPostPage,
 });
 
-function Page() {
+function EditPostPage() {
   const { id } = Route.useParams();
 
   const navigate = useNavigate();
   const toast = useToast();
 
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const [post, setPost] = useState<Post | undefined>();
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setLoadError(false);
-    getPostAction({ data: id })
-      .then((res) => {
-        if (active) setPost(res);
-      })
-      .catch(() => {
-        if (active) setLoadError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [id, attempt]);
+  const { data: post, failed, loading, retry } = useLoad(() => getPostAction({ data: id }), id);
 
   if (loading) return <Loading />;
-  if (loadError)
+  if (failed)
     return (
-      <MessageView
-        title={"Unable to Load Post"}
-        message={"Check your connection and try again."}
-        onRetry={() => setAttempt((current) => current + 1)}
-      />
+      <MessageView title={"Unable to Load Post"} message={"Check your connection and try again."} onRetry={retry} />
     );
   if (!post) return <NotFound />;
 
   const handleSave = async (content: string) => {
+    if (!content) return toast.show({ message: "Write something before you save.", severity: "error" });
     try {
       await updatePostAction({ data: { id, content } });
       toast.show({ message: "Your post has been updated.", severity: "success" });
@@ -81,7 +58,7 @@ function Page() {
   return (
     <>
       <PostForm title={"Edit Post"} submitLabel={"Save Changes"} content={post.content} onSubmit={handleSave}>
-        <Button variant={"outlined"} color={"error"} onClick={() => setDeleting(true)}>
+        <Button className={"max-sm:w-full sm:ml-auto"} color={"error"} onClick={() => setDeleting(true)}>
           Delete
         </Button>
       </PostForm>

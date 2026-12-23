@@ -1,32 +1,37 @@
-import { Box, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { useAuth } from "#/components/contexts/auth-context";
+import { Page, PageHeader } from "#/components/ui/page";
 import items from "#/data/shop.json";
+import { pageHead } from "#/lib/utils";
 
 import ShopItem from "./-components/shop-item";
 
 export const Route = createFileRoute("/(platform)/shop/")({
-  component: Page,
+  head: pageHead("Shop"),
+  component: ShopPage,
 });
 
-function Page() {
+const sorted = [...items].sort((first, second) => first.points - second.points);
+
+function ShopPage() {
+  const auth = useAuth();
+  if (!auth.user) return null;
+  const { points } = auth.user;
+
   return (
-    <Box className={"p-4"}>
-      <Typography className={"sr-only"} component={"h1"}>
-        Shop
-      </Typography>
-      <Typography className={"mb-4"}>Demo rewards deduct points only; no item or email will be delivered.</Typography>
-      <Box className={"grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3"}>
-        {items.map((item) => (
-          <ShopItem
-            key={item.name}
-            name={item.name}
-            description={item.description}
-            points={item.points}
-            imageUrl={item.imageUrl}
-          />
+    <Page>
+      <PageHeader
+        title={"Shop"}
+        description={
+          "These rewards are examples. Redeeming one only deducts points; no item or email will be delivered."
+        }
+      />
+      <ul className={"grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
+        {sorted.map((item) => (
+          <ShopItem key={item.name} item={item} balance={points} />
         ))}
-      </Box>
-    </Box>
+      </ul>
+    </Page>
   );
 }

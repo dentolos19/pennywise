@@ -1,81 +1,58 @@
-import AddIcon from "@mui/icons-material/Add";
-import { Box, Card, CardContent, CardHeader, Skeleton, Stack, Typography } from "@mui/material";
+import { Skeleton } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
 
-import { FabLink } from "#/components/ui/links";
+import Empty from "#/components/ui/empty";
+import { Page, PageHeader } from "#/components/ui/page";
 import MessageView from "#/components/views/message-view";
 import { getPostsWithUsersAction } from "#/lib/functions/posts";
-import type { PostWithUser } from "#/lib/posts";
+import { useLoad } from "#/lib/use-load";
+import { pageHead } from "#/lib/utils";
 
 import PostItem from "./-components/post-item";
 
 export const Route = createFileRoute("/(platform)/community/")({
-  component: Page,
+  head: pageHead("Community"),
+  component: CommunityPage,
 });
 
-function Page() {
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
-  const [posts, setPosts] = useState<PostWithUser[]>([]);
+function CommunityPage() {
+  const { data: posts, failed, loading, retry, setData } = useLoad(getPostsWithUsersAction);
 
-  const load = useCallback(() => {
-    setLoading(true);
-    setLoadError(false);
-    getPostsWithUsersAction()
-      .then(setPosts)
-      .catch(() => setLoadError(true))
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(load, [load]);
-
-  if (loadError)
+  if (failed)
     return (
-      <MessageView title={"Unable to Load Posts"} message={"Check your connection and try again."} onRetry={load} />
+      <MessageView title={"Unable to Load Posts"} message={"Check your connection and try again."} onRetry={retry} />
     );
 
   return (
-    <Box>
-      <Stack aria-busy={loading} className={"mx-auto w-[90%] pt-4 pb-24 md:w-[60%] lg:w-[40%]"} spacing={1}>
-        <Typography className={"sr-only"} component={"h1"}>
-          Community
-        </Typography>
-        {loading &&
-          [0, 1, 2].map((index) => (
-            <Card key={index} aria-hidden>
-              <CardHeader
-                avatar={<Skeleton variant={"circular"} width={40} height={40} />}
-                title={<Skeleton width={"40%"} />}
-                subheader={<Skeleton width={"30%"} />}
-              />
-              <CardContent>
-                <Skeleton />
-              </CardContent>
-            </Card>
-          ))}
-        {!loading && posts.length === 0 && (
-          <Typography className={"mt-16 text-center"}>
-            No posts yet. Select the add button to share the first one.
-          </Typography>
-        )}
-        {posts.map((post) => (
+    <Page busy={loading} className={"max-w-2xl max-md:pb-24"}>
+      <PageHeader
+        title={"Community"}
+        description={"Everyone who is signed in can read these posts."}
+        action={{ label: "Create Post", to: "/community/post" }}
+      />
+      {posts?.length === 0 && (
+        <Empty title={"No Posts Yet"} message={"Share a money habit, a question, or something you learned."} />
+      )}
+      <ul className={"flex flex-col gap-3"}>
+        {posts?.map((post) => (
           <PostItem
             key={post.id}
             data={post}
-            onDeleted={() => setPosts((current) => current.filter((item) => item.id !== post.id))}
+            onDeleted={() => setData((current) => current.filter((item) => item.id !== post.id))}
           />
         ))}
-      </Stack>
-      <FabLink
-        aria-label={"Create post"}
-        className={
-          "fixed right-4 bottom-[calc(1rem+var(--concept-notice-height))] md:right-8 md:bottom-[calc(2rem+var(--concept-notice-height))]"
-        }
-        to={"/community/post"}
-      >
-        <AddIcon />
-      </FabLink>
-    </Box>
+        {loading &&
+          [0, 1, 2].map((index) => (
+            <li key={index} className={"rounded-2xl border border-divider bg-surface p-5"} aria-hidden>
+              <div className={"mb-4 flex items-center gap-3"}>
+                <Skeleton variant={"circular"} width={40} height={40} />
+                <Skeleton width={120} />
+              </div>
+              <Skeleton />
+              <Skeleton width={"60%"} />
+            </li>
+          ))}
+      </ul>
+    </Page>
   );
 }
