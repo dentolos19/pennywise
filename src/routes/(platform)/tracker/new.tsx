@@ -3,14 +3,16 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useToast } from "#/components/contexts/toast-context";
 import { createExpenseAction } from "#/lib/functions/expenses";
 import type { ExpenseInput } from "#/lib/schemas";
+import { pageHead } from "#/lib/utils";
 
 import ExpenseForm from "./-components/expense-form";
 
 export const Route = createFileRoute("/(platform)/tracker/new")({
-  component: Page,
+  head: pageHead("Add Expense"),
+  component: AddExpensePage,
 });
 
-function Page() {
+function AddExpensePage() {
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -24,5 +26,5 @@ function Page() {
     }
   };
 
-  return <ExpenseForm title={"Add Expense"} submitLabel={"Add"} onSubmit={handleCreate} />;
+  return <ExpenseForm title={"Add Expense"} submitLabel={"Add Expense"} onSubmit={handleCreate} />;
 }

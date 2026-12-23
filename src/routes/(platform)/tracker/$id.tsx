@@ -1,61 +1,37 @@
 import { Button } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useToast } from "#/components/contexts/toast-context";
 import Loading from "#/components/loading";
 import NotFound from "#/components/not-found";
 import ConfirmDialog from "#/components/ui/confirm-dialog";
 import MessageView from "#/components/views/message-view";
-import type { Expense } from "#/lib/expenses";
 import { deleteExpenseAction, getExpenseAction, updateExpenseAction } from "#/lib/functions/expenses";
 import type { ExpenseInput } from "#/lib/schemas";
+import { useLoad } from "#/lib/use-load";
+import { pageHead } from "#/lib/utils";
 
 import ExpenseForm from "./-components/expense-form";
 
 export const Route = createFileRoute("/(platform)/tracker/$id")({
-  component: Page,
+  head: pageHead("Edit Expense"),
+  component: EditExpensePage,
 });
 
-function Page() {
+function EditExpensePage() {
   const { id } = Route.useParams();
 
   const navigate = useNavigate();
   const toast = useToast();
 
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const [expense, setExpense] = useState<Expense | undefined>();
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setLoadError(false);
-    getExpenseAction({ data: id })
-      .then((res) => {
-        if (active) setExpense(res);
-      })
-      .catch(() => {
-        if (active) setLoadError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [id, attempt]);
+  const { data: expense, failed, loading, retry } = useLoad(() => getExpenseAction({ data: id }), id);
 
   if (loading) return <Loading />;
-  if (loadError)
+  if (failed)
     return (
-      <MessageView
-        title={"Unable to Load Expense"}
-        message={"Check your connection and try again."}
-        onRetry={() => setAttempt((current) => current + 1)}
-      />
+      <MessageView title={"Unable to Load Expense"} message={"Check your connection and try again."} onRetry={retry} />
     );
   if (!expense) return <NotFound />;
 
@@ -82,7 +58,7 @@ function Page() {
   return (
     <>
       <ExpenseForm title={"Edit Expense"} submitLabel={"Save Changes"} expense={expense} onSubmit={handleSave}>
-        <Button variant={"outlined"} color={"error"} onClick={() => setDeleting(true)}>
+        <Button className={"max-sm:w-full sm:ml-auto"} color={"error"} onClick={() => setDeleting(true)}>
           Delete
         </Button>
       </ExpenseForm>
