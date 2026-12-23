@@ -1,5 +1,5 @@
 import { defineRelations, sql } from "drizzle-orm";
-import { customType, index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { customType, index, integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 // Timestamps are UTC ISO 8601 text with milliseconds, the format of `Date.prototype.toISOString`, so they sort and
 // compare as text. The app reads and writes them as `Date` objects, and raw SQL writes the same format with `now`.
@@ -123,6 +123,22 @@ export const expense = sqliteTable("expenses", {
     .$onUpdate(() => new Date())
     .notNull(),
 });
+
+// ─── Awards ───
+// The points a user earned from a lesson. The primary key allows one award for each lesson a day.
+export const award = sqliteTable(
+  "awards",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id").notNull(),
+    awardedOn: text("awarded_on").notNull(),
+    points: real("points").notNull(),
+    createdAt: timestamp("created_at").default(now).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.lessonId, table.awardedOn] })],
+);
 
 // ─── Relations ───
 export const relations = defineRelations({ user, session, account, verification, post, expense }, (r) => ({
