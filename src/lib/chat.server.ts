@@ -1,19 +1,43 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import {
+  APICallError,
   convertToModelMessages,
   createUIMessageStreamResponse,
   streamText,
   toUIMessageStream,
+  type UIMessage,
   validateUIMessages,
 } from "ai";
 import { env } from "cloudflare:workers";
 
 import { getAuth } from "#/lib/auth";
+import { withinLimit } from "#/lib/rate-limit.server";
+
+// A request resends the whole conversation, so these bound what one request can spend.
+const MAX_BODY_LENGTH = 200_000;
+const MAX_MESSAGES = 30;
+const TIMEOUT = 120_000;
+
+/**
+ * Keeps the text of the latest user and assistant messages. The app sends nothing else, and the AI SDK would download
+ * any URL a crafted file part names.
+ */
+function textMessages(messages: UIMessage[]) {
+  return messages
+    .filter((message) => message.role !== "system")
+    .map((message) => ({ ...message, parts: message.parts.filter((part) => part.type === "text") }))
+    .filter((message) => message.parts.length > 0)
+    .slice(-MAX_MESSAGES);
+}
 
 export async function respondToChat(request: Request) {
   let payload;
   try {
-    payload = await request.json();
+    const body = await request.text();
+    if (body.length > MAX_BODY_LENGTH) {
+      return Response.json({ error: "The conversation is too long." }, { status: 413 });
+    }
+    payload = JSON.parse(body);
   } catch {
     return Response.json({ error: "Invalid JSON." }, { status: 400 });
   }
@@ -23,16 +47,20 @@ export async function respondToChat(request: Request) {
 
   let messages;
   try {
-    messages = await validateUIMessages({ messages: payload.messages });
+    messages = textMessages(await validateUIMessages({ messages: payload.messages }));
   } catch {
     return Response.json({ error: "Invalid chat messages." }, { status: 400 });
   }
 
+  if (messages.length === 0) return Response.json({ error: "Messages must contain text." }, { status: 400 });
+
   const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session?.user?.id) return Response.json({ error: "Authentication required." }, { status: 401 });
 
-  const { success } = await env.CHAT_LIMIT.limit({ key: session.user.id });
-  if (!success) return Response.json({ error: "Too many requests. Try again in a minute." }, { status: 429 });
+  const userId = session.user.id;
+  if (!(await withinLimit(env.CHAT_LIMIT, userId))) {
+    return Response.json({ error: "Too many requests. Try again in a minute." }, { status: 429 });
+  }
 
   const openrouter = createOpenAI({
     baseURL: "https://openrouter.ai/api/v1",
@@ -43,9 +71,21 @@ export async function respondToChat(request: Request) {
     },
   });
 
-  const result = await streamText({
+  const result = streamText({
     model: openrouter.chat(env.OPENROUTER_MODEL || "openrouter/auto"),
     messages: await convertToModelMessages(messages),
+    abortSignal: request.signal,
+    timeout: TIMEOUT,
+    // The SDK logs the whole error by default, which holds the conversation.
+    onError: ({ error }) =>
+      console.error(
+        JSON.stringify({
+          event: "chat_failed",
+          userId,
+          reason: error instanceof Error ? error.name : "Unknown",
+          status: APICallError.isInstance(error) ? error.statusCode : undefined,
+        }),
+      ),
   });
 
   return createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream }) });
