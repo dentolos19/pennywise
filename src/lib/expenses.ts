@@ -1,52 +1,37 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import { getDatabase } from "#/lib/database";
 import { expense } from "#/lib/database/schema";
+import type { ExpenseInput } from "#/lib/schemas";
 
 export type Expense = typeof expense.$inferSelect;
 
-export async function createExpense(
-  userId: string,
-  data: { name: string; description?: string; date: Date; cost: number; quantity: number; tags?: string[] },
-) {
-  const database = getDatabase();
-  const [created] = await database
+const owned = (userId: string, expenseId: string) => and(eq(expense.id, expenseId), eq(expense.userId, userId));
+
+export async function createExpense(userId: string, data: ExpenseInput) {
+  const [created] = await getDatabase()
     .insert(expense)
-    .values({
-      name: data.name,
-      description: data.description,
-      date: data.date,
-      cost: data.cost,
-      quantity: data.quantity,
-      tags: data.tags,
-      userId,
-    })
+    .values({ ...data, userId })
     .returning();
   return created;
 }
 
-export async function getExpense(expenseId: string) {
-  const database = getDatabase();
-  const [result] = await database.select().from(expense).where(eq(expense.id, expenseId));
+export async function getExpense(userId: string, expenseId: string): Promise<Expense | undefined> {
+  const [result] = await getDatabase().select().from(expense).where(owned(userId, expenseId));
   return result;
 }
 
 export async function getExpenses(userId: string) {
-  const database = getDatabase();
-  const results = await database.select().from(expense).where(eq(expense.userId, userId)).orderBy(desc(expense.date));
-  return results;
+  return getDatabase().select().from(expense).where(eq(expense.userId, userId)).orderBy(desc(expense.date));
 }
 
-export async function updateExpense(
-  expenseId: string,
-  data: Partial<{ name: string; description: string; date: Date; cost: number; quantity: number; tags: string[] }>,
-) {
-  const database = getDatabase();
-  const [updated] = await database.update(expense).set(data).where(eq(expense.id, expenseId)).returning();
+export async function updateExpense(userId: string, expenseId: string, data: ExpenseInput) {
+  const [updated] = await getDatabase().update(expense).set(data).where(owned(userId, expenseId)).returning();
+  if (!updated) throw new Error("Expense not found.");
   return updated;
 }
 
-export async function deleteExpense(expenseId: string) {
-  const database = getDatabase();
-  await database.delete(expense).where(eq(expense.id, expenseId));
+export async function deleteExpense(userId: string, expenseId: string) {
+  const [deleted] = await getDatabase().delete(expense).where(owned(userId, expenseId)).returning({ id: expense.id });
+  if (!deleted) throw new Error("Expense not found.");
 }

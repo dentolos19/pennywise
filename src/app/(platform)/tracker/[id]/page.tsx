@@ -5,7 +5,6 @@ import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { z } from "zod";
 
 import LoadingPage from "#/app/(platform)/loading";
 import { deleteExpenseAction, getExpenseAction, updateExpenseAction } from "#/app/(platform)/tracker/actions";
@@ -15,14 +14,7 @@ import { useToast } from "#/components/contexts/toast-context";
 import FormStatus from "#/components/ui/form-status";
 import MessageView from "#/components/views/message-view";
 import type { Expense } from "#/lib/expenses";
-
-const ExpenseSchema = z.object({
-  name: z.string(),
-  description: z.string().optional(),
-  date: z.coerce.date(),
-  cost: z.number(),
-  quantity: z.number(),
-});
+import { expenseInput } from "#/lib/schemas";
 
 export default function Page() {
   const { id } = useParams<{ id: string }>();
@@ -62,7 +54,7 @@ export default function Page() {
     if (!auth.user) return;
 
     try {
-      const expense = ExpenseSchema.parse({
+      const expense = expenseInput.parse({
         name: data.get("name"),
         description: data.get("description"),
         date: data.get("date"),

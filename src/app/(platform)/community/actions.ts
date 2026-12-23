@@ -1,44 +1,28 @@
 "use server";
 
 import { requireUserId } from "#/lib/auth";
-import { createPost, deletePost, getPost, getPostsWithUsers, type Post, updatePost } from "#/lib/posts";
+import { createPost, deletePost, getPost, getPostsWithUsers, updatePost } from "#/lib/posts";
+import { type PostInput, postInput, recordId } from "#/lib/schemas";
 
-type PostInput = {
-  content: string;
-  mediaUrl?: string;
-};
-
-async function requireOwnedPost(postId: string, userId: string): Promise<Post> {
-  const post = await getPost(postId);
-
-  if (!post || post.userId !== userId) {
-    throw new Error("Post not found.");
-  }
-
-  return post;
-}
+const message = "You must be logged in to manage posts.";
 
 export async function getPostsWithUsersAction() {
+  await requireUserId(message);
   return getPostsWithUsers();
 }
 
 export async function getPostAction(postId: string) {
-  return getPost(postId);
+  return getPost(await requireUserId(message), recordId.parse(postId));
 }
 
 export async function createPostAction(data: PostInput) {
-  const userId = await requireUserId("You must be logged in to manage posts.");
-  return createPost(userId, data);
+  return createPost(await requireUserId(message), postInput.parse(data));
 }
 
-export async function updatePostAction(postId: string, data: Partial<PostInput>) {
-  const userId = await requireUserId("You must be logged in to manage posts.");
-  await requireOwnedPost(postId, userId);
-  return updatePost(postId, data);
+export async function updatePostAction(postId: string, data: PostInput) {
+  return updatePost(await requireUserId(message), recordId.parse(postId), postInput.parse(data));
 }
 
 export async function deletePostAction(postId: string) {
-  const userId = await requireUserId("You must be logged in to manage posts.");
-  await requireOwnedPost(postId, userId);
-  await deletePost(postId);
+  await deletePost(await requireUserId(message), recordId.parse(postId));
 }

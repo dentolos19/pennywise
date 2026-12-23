@@ -1,50 +1,27 @@
 "use server";
 
 import { requireUserId } from "#/lib/auth";
-import { createExpense, deleteExpense, type Expense, getExpense, getExpenses, updateExpense } from "#/lib/expenses";
+import { createExpense, deleteExpense, getExpense, getExpenses, updateExpense } from "#/lib/expenses";
+import { type ExpenseInput, expenseInput, recordId } from "#/lib/schemas";
 
-type ExpenseInput = {
-  name: string;
-  description?: string;
-  date: Date;
-  cost: number;
-  quantity: number;
-  tags?: string[];
-};
-
-async function requireOwnedExpense(expenseId: string, userId: string): Promise<Expense> {
-  const expense = await getExpense(expenseId);
-
-  if (!expense || expense.userId !== userId) {
-    throw new Error("Expense not found.");
-  }
-
-  return expense;
-}
+const message = "You must be logged in to manage expenses.";
 
 export async function getExpensesAction() {
-  const userId = await requireUserId("You must be logged in to manage expenses.");
-  return getExpenses(userId);
+  return getExpenses(await requireUserId(message));
 }
 
 export async function getExpenseAction(expenseId: string) {
-  const userId = await requireUserId("You must be logged in to manage expenses.");
-  return requireOwnedExpense(expenseId, userId);
+  return getExpense(await requireUserId(message), recordId.parse(expenseId));
 }
 
 export async function createExpenseAction(data: ExpenseInput) {
-  const userId = await requireUserId("You must be logged in to manage expenses.");
-  return createExpense(userId, data);
+  return createExpense(await requireUserId(message), expenseInput.parse(data));
 }
 
-export async function updateExpenseAction(expenseId: string, data: Partial<ExpenseInput>) {
-  const userId = await requireUserId("You must be logged in to manage expenses.");
-  await requireOwnedExpense(expenseId, userId);
-  return updateExpense(expenseId, data);
+export async function updateExpenseAction(expenseId: string, data: ExpenseInput) {
+  return updateExpense(await requireUserId(message), recordId.parse(expenseId), expenseInput.parse(data));
 }
 
 export async function deleteExpenseAction(expenseId: string) {
-  const userId = await requireUserId("You must be logged in to manage expenses.");
-  await requireOwnedExpense(expenseId, userId);
-  await deleteExpense(expenseId);
+  await deleteExpense(await requireUserId(message), recordId.parse(expenseId));
 }

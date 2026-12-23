@@ -4,20 +4,12 @@ import { Box, Button, FormControl, InputAdornment, OutlinedInput, Paper, TextFie
 import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
-import { z } from "zod";
 
 import { createExpenseAction } from "#/app/(platform)/tracker/actions";
 import { useAuth } from "#/components/contexts/auth-context";
 import { useToast } from "#/components/contexts/toast-context";
 import FormStatus from "#/components/ui/form-status";
-
-const ExpenseSchema = z.object({
-  name: z.string(),
-  description: z.string().optional(),
-  date: z.coerce.date(),
-  cost: z.number(),
-  quantity: z.number(),
-});
+import { expenseInput } from "#/lib/schemas";
 
 export default function Page() {
   const router = useRouter();
@@ -28,7 +20,7 @@ export default function Page() {
     if (!auth.user) return;
 
     try {
-      const expense = ExpenseSchema.parse({
+      const expense = expenseInput.parse({
         name: data.get("name"),
         description: data.get("description"),
         date: data.get("date"),
