@@ -1,4 +1,4 @@
-import resources from "#/data/resources.json";
+import resources from "#/lib/data/resources.json";
 
 import ResourceItem from "./resource-item";
 

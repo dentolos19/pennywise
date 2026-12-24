@@ -3,7 +3,7 @@ import { Card, CardMedia, Typography } from "@mui/material";
 
 import { CardActionAreaLink } from "#/components/ui/links";
 import Points from "#/components/ui/points";
-import type lessons from "#/data/lessons.json";
+import type lessons from "#/lib/data/lessons.json";
 
 export default function LessonItem(props: { lesson: (typeof lessons)[number]; passed?: { earnedToday: boolean } }) {
   const { lesson, passed } = props;

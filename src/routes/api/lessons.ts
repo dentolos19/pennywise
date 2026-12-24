@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import lessons from "#/data/lessons.json";
+import lessons from "#/lib/data/lessons.json";
 import { methodNotAllowed } from "#/lib/http.server";
 
 export const Route = createFileRoute("/api/lessons")({

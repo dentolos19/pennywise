@@ -1,7 +1,7 @@
 import { and, eq, gte, max, notExists, sql } from "drizzle-orm";
 
-import lessons from "#/data/lessons.json";
-import items from "#/data/shop.json";
+import lessons from "#/lib/data/lessons.json";
+import items from "#/lib/data/shop.json";
 import { getDatabase } from "#/lib/database";
 import { award, user } from "#/lib/database/schema";
 

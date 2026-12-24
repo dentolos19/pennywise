@@ -6,10 +6,10 @@ import { ButtonLink } from "#/components/ui/links";
 import { Page } from "#/components/ui/page";
 import Points from "#/components/ui/points";
 import UserAvatar from "#/components/ui/user-avatar";
-import lessons from "#/data/lessons.json";
 import { useAuth } from "#/hooks/use-auth";
 import { useLoad } from "#/hooks/use-load";
 import { useToast } from "#/hooks/use-toast";
+import lessons from "#/lib/data/lessons.json";
 import { getPassedLessonsAction } from "#/lib/functions/rewards";
 import { pageHead } from "#/lib/utils";
 

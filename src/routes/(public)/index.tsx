@@ -10,8 +10,8 @@ import { useState } from "react";
 import { ButtonLink } from "#/components/ui/links";
 import Points from "#/components/ui/points";
 import Question from "#/components/ui/question";
-import lessons from "#/data/lessons.json";
 import { useAuth } from "#/hooks/use-auth";
+import lessons from "#/lib/data/lessons.json";
 
 export const Route = createFileRoute("/(public)/")({
   component: Page,

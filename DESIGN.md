@@ -14,7 +14,7 @@
 
 ## Tokens
 
-- [`src/theme.ts`](src/theme.ts) defines a dark MUI palette from the logo: navy ink for backgrounds, slate for lines and secondary text, and light blue for actions. Text on filled controls meets WCAG AA, and controls are at least 44 pixels. Use its palette tokens instead of colors from `@mui/material/colors`.
+- [`src/lib/theme.ts`](src/lib/theme.ts) defines a dark MUI palette from the logo: navy ink for backgrounds, slate for lines and secondary text, and light blue for actions. Text on filled controls meets WCAG AA, and controls are at least 44 pixels. Use its palette tokens instead of colors from `@mui/material/colors`.
 - The theme writes its colors as CSS variables, and [`src/styles.css`](src/styles.css) turns them into utilities: `ground`, `surface`, `track`, `divider`, `primary`, `muted`, `coin`, `success`, and `error`, such as `bg-surface` and `text-muted`. Change a color in the theme only.
 - Gold (`coin`) only marks points. Green and red only mark correct, incorrect, and over budget, always with an icon or words. Blue marks actions, the current page, and bars.
 - Typography uses Roboto, bundled from `@fontsource-variable/roboto`. Page titles are `text-3xl font-bold`, and the one figure a page is about is `text-5xl font-extrabold`.

@@ -2,7 +2,7 @@ import { Typography } from "@mui/material";
 
 import { ButtonLink } from "#/components/ui/links";
 import Points from "#/components/ui/points";
-import type lessons from "#/data/lessons.json";
+import type lessons from "#/lib/data/lessons.json";
 
 /** The one lesson to take next, larger than the rest of the list. */
 export default function FeaturedLesson({ lesson }: { lesson: (typeof lessons)[number] }) {

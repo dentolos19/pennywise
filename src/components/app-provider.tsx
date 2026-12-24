@@ -8,7 +8,7 @@ import { type ReactNode, useState } from "react";
 
 import AuthProvider from "#/components/auth-provider";
 import ToastProvider from "#/components/toast-provider";
-import theme from "#/theme";
+import theme from "#/lib/theme";
 
 /** An Emotion cache that puts every MUI style in the `mui` cascade layer, which `styles.css` orders with Tailwind's. */
 function createStyleCache() {

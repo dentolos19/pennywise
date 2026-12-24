@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import lessons from "#/data/lessons.json";
+import lessons from "#/lib/data/lessons.json";
 import { nextLesson } from "#/lib/lessons";
 import { shuffle } from "#/lib/utils";
 

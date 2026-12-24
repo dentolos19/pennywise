@@ -3,9 +3,9 @@ import { useState } from "react";
 
 import ConfirmDialog from "#/components/ui/confirm-dialog";
 import Points from "#/components/ui/points";
-import type items from "#/data/shop.json";
 import { useAuth } from "#/hooks/use-auth";
 import { useToast } from "#/hooks/use-toast";
+import type items from "#/lib/data/shop.json";
 import { redeemItemAction } from "#/lib/functions/rewards";
 import { formatPoints } from "#/lib/money";
 import { cn } from "#/lib/utils";
