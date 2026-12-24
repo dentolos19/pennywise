@@ -21,4 +21,4 @@
 
 ### References
 
-- [Deployment](../guides/deployment.md#secrets).
+- [Deployment](../guides/deployment.md#credentials).
