@@ -42,7 +42,7 @@ export default function PocketMoney() {
         <div className={"flex items-end gap-4"}>
           <img
             className={"-mt-32 size-32 max-sm:hidden lg:-mt-44 lg:size-44"}
-            src={"/icon.png"}
+            src={"/raccoon.png"}
             width={176}
             height={176}
             alt={""}

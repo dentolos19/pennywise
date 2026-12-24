@@ -104,7 +104,7 @@ function ChatPage() {
           </div>
           {empty && (
             <div className={"my-auto flex flex-col items-center py-6 text-center"}>
-              <img className={"size-24"} src={"/icon-192.png"} width={96} height={96} alt={""} />
+              <img className={"size-24"} src={"/raccoon.png"} width={96} height={96} alt={""} />
               <Typography className={"mt-4 text-xl font-semibold"} component={"h2"}>
                 What would you like to understand?
               </Typography>

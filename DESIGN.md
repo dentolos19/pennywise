@@ -42,7 +42,7 @@
 - Ask before deleting or spending points with [`confirm-dialog.tsx`](src/components/ui/confirm-dialog.tsx).
 - Link with the router-aware components in [`links.tsx`](src/components/ui/links.tsx).
 - Give every page one `h1` and a title with `pageHead`, and every icon button an `aria-label`.
-- Save photos as JPEG at most 960 pixels wide. The raccoon stands for the app in empty and error states and in the assistant.
+- Save photos as JPEG at most 960 pixels wide. The whole raccoon in `raccoon.png` stands for the app in empty and error states and in the assistant, and only its face is on the icon.
 
 ## Wording
 

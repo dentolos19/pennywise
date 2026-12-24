@@ -185,7 +185,7 @@ function Result(props: { lesson: Lesson; answers: number[]; onReset: () => void 
 
   return (
     <Panel>
-      {passed && <img className={"mb-4 size-20"} src={"/icon-192.png"} width={80} height={80} alt={""} />}
+      {passed && <img className={"mb-4 size-20"} src={"/raccoon.png"} width={80} height={80} alt={""} />}
       <Typography
         ref={heading}
         className={"text-3xl font-bold tracking-tight outline-none"}
