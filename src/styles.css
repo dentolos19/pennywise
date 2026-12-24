@@ -38,6 +38,11 @@
   }
 }
 
+/* Scrolling to a focused control stops clear of the fixed bars. */
+html {
+  scroll-padding: calc(var(--header-height) + 1rem) 0 calc(var(--bottom-height) + 1rem);
+}
+
 body {
   min-height: 100dvh;
   padding-bottom: var(--concept-notice-height);

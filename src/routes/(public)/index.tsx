@@ -7,6 +7,7 @@ import { Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { useAuth } from "#/components/contexts/auth-context";
 import { ButtonLink } from "#/components/ui/links";
 import Points from "#/components/ui/points";
 import Question from "#/components/ui/question";
@@ -40,11 +41,12 @@ const features = [
 ];
 
 function Page() {
+  const auth = useAuth();
   const [answer, setAnswer] = useState<number>();
 
   return (
     <div className={"mx-auto w-full max-w-6xl px-4 pb-16 md:px-8"}>
-      <section className={"grid items-center gap-x-16 gap-y-12 pt-6 pb-16 lg:min-h-[78dvh] lg:grid-cols-2 lg:py-10"}>
+      <section className={"grid items-start gap-x-16 gap-y-12 pt-6 pb-16 lg:min-h-[78dvh] lg:grid-cols-2 lg:pt-20"}>
         <div>
           <Typography
             className={"text-5xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl"}
@@ -56,7 +58,7 @@ function Page() {
             Pennywise teaches teenagers about money with short lessons, and helps them see where their own goes.
           </Typography>
           <ButtonLink className={"mt-8"} size={"large"} state={{ signUp: true }} to={"/learn"} variant={"contained"}>
-            Get Started
+            {auth.user ? "Continue Learning" : "Get Started"}
           </ButtonLink>
         </div>
         <section aria-label={"Sample question"} className={"rounded-2xl border border-divider bg-surface p-5 sm:p-7"}>
@@ -68,8 +70,7 @@ function Page() {
           <div aria-live={"polite"}>
             {answer !== undefined && (
               <Typography className={"mt-5"}>
-                {answer === sample.answerIndex ? "Correct!" : "Not quite. The correct answer is marked in green."} Sign
-                up to take the whole lesson and earn <Points value={lesson.points} />.
+                {auth.user ? "Take" : "Sign up to take"} the whole lesson and earn <Points value={lesson.points} />.
               </Typography>
             )}
           </div>

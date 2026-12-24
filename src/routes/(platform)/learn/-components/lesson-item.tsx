@@ -13,7 +13,7 @@ export default function LessonItem(props: { lesson: (typeof lessons)[number]; pa
       <CardActionAreaLink className={"flex h-full flex-col items-stretch"} to={"/learn/$id"} params={{ id: lesson.id }}>
         <CardMedia className={"h-40"} component={"img"} image={lesson.imageUrl} alt={""} />
         <div className={"flex flex-1 flex-col p-5"}>
-          <Typography className={"text-xl font-bold"} component={"h2"}>
+          <Typography className={"text-xl font-bold"} component={"h3"}>
             {lesson.name}
           </Typography>
           <Typography className={"mt-1 mb-5 flex-1"} color={"textSecondary"}>

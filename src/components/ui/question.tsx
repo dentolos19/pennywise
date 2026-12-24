@@ -5,17 +5,22 @@ import { ButtonBase, Typography } from "@mui/material";
 
 import { cn } from "#/lib/utils";
 
-export type QuestionData = { statement: string; choices: string[]; answerIndex: number };
+export type QuestionData = { statement: string; choices: string[]; answerIndex: number; explanation: string };
 
-/** A multiple-choice question. Once answered, it marks the correct choice and the one that was picked. */
+/**
+ * A multiple-choice question. Once answered, it marks the correct choice and the one that was picked, and explains why.
+ * Choices keep the index they have in the data, whatever `order` shows them in.
+ */
 export default function Question(props: {
   heading: "h1" | "h2";
   question: QuestionData;
   answer?: number;
+  order?: number[];
   onAnswer: (index: number) => void;
 }) {
   const { answer, question } = props;
   const answered = answer !== undefined;
+  const order = props.order ?? [...question.choices.keys()];
 
   return (
     <div>
@@ -23,7 +28,8 @@ export default function Question(props: {
         {question.statement}
       </Typography>
       <ul className={"mt-5 flex flex-col gap-2"}>
-        {question.choices.map((choice, index) => {
+        {order.map((index) => {
+          const choice = question.choices[index];
           const correct = answered && index === question.answerIndex;
           const wrong = answered && index === answer && !correct;
           const Icon = correct ? CheckCircleIcon : wrong ? CancelIcon : RadioButtonUncheckedIcon;
@@ -54,6 +60,18 @@ export default function Question(props: {
           );
         })}
       </ul>
+      <div aria-live={"polite"}>
+        {answered && (
+          <div className={"mt-5"}>
+            <Typography className={"text-lg font-bold"}>
+              {answer === question.answerIndex ? "Correct!" : "Not Quite"}
+            </Typography>
+            <Typography className={"mt-1"} color={"textSecondary"}>
+              {question.explanation}
+            </Typography>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -14,7 +14,8 @@
           "To assess your creditworthiness for loans and credit cards",
           "To calculate the interest rate on your savings account"
         ],
-        "answerIndex": 2
+        "answerIndex": 2,
+        "explanation": "Lenders use your credit score to estimate how likely you are to pay back what you borrow. A higher score usually means better loan terms."
       },
       {
         "statement": "Which of the following is a good strategy for managing credit card debt?",
@@ -24,7 +25,8 @@
           "Pay the statement balance in full by the due date when a grace period applies",
           "Apply for more credit cards to increase your available credit"
         ],
-        "answerIndex": 2
+        "answerIndex": 2,
+        "explanation": "Paying the full statement balance by the due date usually means you pay no interest on purchases. Paying only the minimum lets interest build up."
       },
       {
         "statement": "What is the main difference between a savings account and a checking account?",
@@ -34,7 +36,8 @@
           "A savings account is only for long-term goals, while a checking account can only be used in emergencies",
           "A checking account requires a higher minimum balance than a savings account"
         ],
-        "answerIndex": 0
+        "answerIndex": 0,
+        "explanation": "Savings accounts are for money you want to keep and earn interest on. Checking accounts are for everyday spending, and most pay little or no interest."
       },
       {
         "statement": "What is an overdraft in a checking account?",
@@ -44,7 +47,8 @@
           "A penalty for not maintaining a minimum balance",
           "An automatic transfer from your savings account to cover expenses"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "With an overdraft, the bank covers a payment you do not have enough money for. You owe that money back, often with a fee on top."
       },
       {
         "statement": "Which of the following is a benefit of setting financial goals?",
@@ -54,7 +58,8 @@
           "It guarantees a higher income",
           "It eliminates the need for a budget"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "A clear goal helps you decide what to spend on and what to skip. It does not raise your income or replace a budget."
       }
     ]
   },
@@ -73,7 +78,8 @@
           "Only investing in government bonds",
           "Using your savings to start a business"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "When your money is spread out, one poor investment does less damage. Diversification lowers risk, but it does not remove it."
       },
       {
         "statement": "Which of the following best describes a 'mutual fund'?",
@@ -83,7 +89,8 @@
           "A savings account with high returns",
           "A loan taken out for purchasing a house"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "A mutual fund pools money from many investors to buy a mix of assets. You can still lose money, and most funds charge fees."
       },
       {
         "statement": "What is the 'time value of money'?",
@@ -93,7 +100,8 @@
           "The amount of time it takes for your money to double in a savings account",
           "The time it takes to repay a loan"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "Money you have now can be saved or invested, so it has time to grow. That is why $100 today is worth more than $100 next year."
       },
       {
         "statement": "What is a 401(k) plan?",
@@ -103,7 +111,8 @@
           "A savings account for medical expenses",
           "A high-interest checking account"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "A 401(k) is a retirement plan offered by employers in the United States. Some employers add money to match part of what you put in."
       },
       {
         "statement": "Which of the following statements is true about bonds?",
@@ -113,7 +122,8 @@
           "Bonds guarantee higher returns than any other investment",
           "Bonds do not have a maturity date"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "Buying a bond means lending money to a government or a company, which pays you interest. Bonds are usually steadier than stocks, but they can still lose value."
       }
     ]
   },
@@ -132,7 +142,8 @@
           "To save for a vacation",
           "To invest in the stock market"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "An emergency fund covers surprises so you do not have to borrow. A common goal is three to six months of expenses, and starting small still helps."
       },
       {
         "statement": "What is 'compound interest'?",
@@ -142,7 +153,8 @@
           "Interest that decreases over time",
           "Interest that only applies to loans and credit cards"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "Compound interest grows faster because your interest earns interest too. At 5% a year, $100 becomes $105, then $110.25."
       },
       {
         "statement": "How does inflation impact purchasing power?",
@@ -152,7 +164,8 @@
           "It has no impact on purchasing power",
           "It stabilizes the prices of goods and services"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "When prices rise, the same amount of money buys less. If a $4 lunch goes up to $5, $20 buys four lunches instead of five."
       },
       {
         "statement": "What is dollar-cost averaging in investing?",
@@ -162,7 +175,8 @@
           "Only investing when the market is at its lowest point",
           "Selling all investments when the market declines"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "Investing the same amount on a schedule buys more when prices are low and less when they are high. It does not guarantee a profit."
       },
       {
         "statement": "What does it mean to 'rebalance' an investment portfolio?",
@@ -172,7 +186,8 @@
           "Switching all investments to bonds to reduce risk",
           "Buying more stocks to increase potential returns"
         ],
-        "answerIndex": 1
+        "answerIndex": 1,
+        "explanation": "Over time, some investments grow faster than others and change your mix. Rebalancing moves it back to the level of risk you chose."
       }
     ]
   }

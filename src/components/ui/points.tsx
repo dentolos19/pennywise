@@ -7,7 +7,10 @@ import { cn } from "#/lib/utils";
 export default function Points(props: { className?: string; value: number }) {
   return (
     <span
-      className={cn("inline-flex items-center gap-1.5 font-semibold whitespace-nowrap tabular-nums", props.className)}
+      className={cn(
+        "inline-flex items-center gap-1.5 align-bottom font-semibold whitespace-nowrap tabular-nums",
+        props.className,
+      )}
     >
       <PaidIcon className={"text-coin"} fontSize={"small"} aria-hidden />
       {formatPoints(props.value)}

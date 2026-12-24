@@ -1,18 +1,20 @@
 import CancelIcon from "@mui/icons-material/Cancel";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import CloseIcon from "@mui/icons-material/Close";
 import { Alert, Button, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useAuth } from "#/components/contexts/auth-context";
 import NotFound from "#/components/not-found";
-import { ButtonLink } from "#/components/ui/links";
+import { ButtonLink, IconButtonLink } from "#/components/ui/links";
 import { Page } from "#/components/ui/page";
 import Points from "#/components/ui/points";
 import Question from "#/components/ui/question";
 import lessons from "#/data/lessons.json";
 import { completeLessonAction, getPassedLessonsAction } from "#/lib/functions/rewards";
 import { formatPoints } from "#/lib/money";
+import { shuffle } from "#/lib/shuffle";
 import { useLoad } from "#/lib/use-load";
 import { cn } from "#/lib/utils";
 
@@ -31,10 +33,14 @@ function LessonPage() {
 
 type Lesson = (typeof lessons)[number];
 
+/** A new order for each question's choices, so an attempt cannot be passed by remembering positions. */
+const mix = (lesson: Lesson) => lesson.questions.map((question) => shuffle([...question.choices.keys()]));
+
 function Quiz({ lesson }: { lesson: Lesson }) {
   const [phase, setPhase] = useState<"start" | "questions" | "end">("start");
   const [answers, setAnswers] = useState<number[]>([]);
   const [index, setIndex] = useState(0);
+  const [orders, setOrders] = useState(() => mix(lesson));
 
   const handleNext = () => {
     if (index === lesson.questions.length - 1) setPhase("end");
@@ -44,6 +50,7 @@ function Quiz({ lesson }: { lesson: Lesson }) {
   const handleReset = () => {
     setPhase("questions");
     setAnswers([]);
+    setOrders(mix(lesson));
     setIndex(0);
   };
 
@@ -56,9 +63,14 @@ function Quiz({ lesson }: { lesson: Lesson }) {
   return (
     <Panel>
       <div className={"mb-6"}>
-        <Typography className={"mb-2 text-sm"} color={"textSecondary"}>
-          Question {index + 1} of {lesson.questions.length}
-        </Typography>
+        <div className={"-mt-2 -mr-2 mb-1 flex items-center justify-between gap-4"}>
+          <Typography className={"text-sm"} color={"textSecondary"}>
+            {lesson.name}, question {index + 1} of {lesson.questions.length}
+          </Typography>
+          <IconButtonLink aria-label={"Leave lesson"} className={"text-muted"} to={"/learn"}>
+            <CloseIcon />
+          </IconButtonLink>
+        </div>
         <div className={"flex gap-1.5"} aria-hidden>
           {lesson.questions.map((item, position) => (
             <span
@@ -77,28 +89,22 @@ function Quiz({ lesson }: { lesson: Lesson }) {
         heading={"h1"}
         question={question}
         answer={answer}
+        order={orders[index]}
         onAnswer={(choice) => setAnswers((current) => (current.length === index ? [...current, choice] : current))}
       />
-      {/* The space is always there, so answering does not move the choices. */}
-      <div className={"mt-6 flex min-h-11 flex-wrap items-center justify-between gap-4"} aria-live={"polite"}>
-        {answer !== undefined && (
-          <>
-            <Typography className={"font-semibold"}>
-              {answer === question.answerIndex ? "Correct!" : "Not quite. The correct answer is marked."}
-            </Typography>
-            <Button className={"max-sm:w-full"} variant={"contained"} onClick={handleNext} autoFocus>
-              {index === lesson.questions.length - 1 ? "See Results" : "Next Question"}
-            </Button>
-          </>
-        )}
-      </div>
+      {answer !== undefined && (
+        <Button className={"mt-6 max-sm:w-full"} variant={"contained"} onClick={handleNext} autoFocus>
+          {index === lesson.questions.length - 1 ? "See Results" : "Next Question"}
+        </Button>
+      )}
     </Panel>
   );
 }
 
+/** Starts at the top of the page, so the choices stay in place when an answer adds its explanation below them. */
 function Panel(props: { children: ReactNode }) {
   return (
-    <Page className={"my-auto max-w-2xl"}>
+    <Page className={"max-w-2xl"}>
       <div className={"rounded-2xl border border-divider bg-surface p-5 sm:p-8"}>{props.children}</div>
     </Page>
   );
@@ -109,7 +115,7 @@ function Start(props: { lesson: Lesson; onStart: () => void }) {
   const passed = useLoad(getPassedLessonsAction).data?.find((item) => item.id === lesson.id);
 
   return (
-    <Page className={"my-auto max-w-2xl"}>
+    <Page className={"max-w-2xl"}>
       <div className={"overflow-hidden rounded-2xl border border-divider bg-surface"}>
         <img className={"h-44 w-full object-cover sm:h-56"} src={lesson.imageUrl} alt={""} />
         <div className={"p-5 sm:p-8"}>
@@ -155,6 +161,7 @@ function Result(props: { lesson: Lesson; answers: number[]; onReset: () => void 
     .map((question, index) => ({ answer: answers[index], question }))
     .filter(({ answer, question }) => answer !== question.answerIndex);
   const passed = missed.length === 0;
+  const next = lessons.at(lessons.indexOf(lesson) + 1);
 
   const submit = async () => {
     setReward({ status: "pending" });
@@ -178,6 +185,7 @@ function Result(props: { lesson: Lesson; answers: number[]; onReset: () => void 
 
   return (
     <Panel>
+      {passed && <img className={"mb-4 size-20"} src={"/android-chrome-192x192.png"} width={80} height={80} alt={""} />}
       <Typography
         ref={heading}
         className={"text-3xl font-bold tracking-tight outline-none"}
@@ -209,7 +217,11 @@ function Result(props: { lesson: Lesson; answers: number[]; onReset: () => void 
                 "Adding your points..."
               ) : reward.earned ? (
                 <>
-                  You earned <Points value={reward.earned} />.
+                  <span className={"block text-base text-muted"}>You earned</span>
+                  <Points
+                    className={"mt-1 gap-2 text-4xl font-extrabold tracking-tight sm:text-5xl [&_svg]:text-[1em]"}
+                    value={reward.earned}
+                  />
                 </>
               ) : (
                 `You already earned ${formatPoints(lesson.points)} from this lesson today. Come back tomorrow to earn them again.`
@@ -238,6 +250,9 @@ function Result(props: { lesson: Lesson; answers: number[]; onReset: () => void 
                   />
                   {question.choices[question.answerIndex]}
                 </Typography>
+                <Typography className={"mt-2"} color={"textSecondary"}>
+                  {question.explanation}
+                </Typography>
               </li>
             ))}
           </ul>
@@ -246,7 +261,17 @@ function Result(props: { lesson: Lesson; answers: number[]; onReset: () => void 
       <div className={"mt-8 flex flex-wrap gap-2"}>
         {passed ? (
           <>
-            <ButtonLink className={"max-sm:w-full"} variant={"contained"} to={"/learn"}>
+            {next && (
+              <ButtonLink className={"max-sm:w-full"} variant={"contained"} to={"/learn/$id"} params={{ id: next.id }}>
+                Next: {next.name}
+              </ButtonLink>
+            )}
+            <ButtonLink
+              className={"max-sm:w-full"}
+              color={next ? "inherit" : "primary"}
+              variant={next ? "text" : "contained"}
+              to={"/learn"}
+            >
               All Lessons
             </ButtonLink>
             <ButtonLink className={"max-sm:w-full"} color={"inherit"} to={"/shop"}>
