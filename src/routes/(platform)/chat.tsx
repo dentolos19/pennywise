@@ -148,7 +148,7 @@ function ChatPage() {
                 </article>
               );
             })}
-            {chat.status === "submitted" && <p className={"animate-pulse text-muted"}>Thinking...</p>}
+            {chat.status === "submitted" && <p className={"animate-pulse text-muted"}>Thinking…</p>}
           </div>
           {chat.error && (
             <Alert

@@ -11,7 +11,6 @@ const timestamp = customType<{ data: Date; driverData: string }>({
   fromDriver: (value) => new Date(value),
 });
 
-// ─── Better Auth: User ───
 export const user = sqliteTable("users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -27,7 +26,6 @@ export const user = sqliteTable("users", {
     .notNull(),
 });
 
-// ─── Better Auth: Session ───
 export const session = sqliteTable(
   "sessions",
   {
@@ -47,7 +45,6 @@ export const session = sqliteTable(
   (table) => [index("session_userId_idx").on(table.userId)],
 );
 
-// ─── Better Auth: Account ───
 export const account = sqliteTable(
   "accounts",
   {
@@ -72,7 +69,6 @@ export const account = sqliteTable(
   (table) => [index("account_userId_idx").on(table.userId)],
 );
 
-// ─── Better Auth: Verification ───
 export const verification = sqliteTable(
   "verifications",
   {
@@ -88,7 +84,6 @@ export const verification = sqliteTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
-// ─── Posts ───
 export const post = sqliteTable("posts", {
   id: text("id")
     .primaryKey()
@@ -104,7 +99,6 @@ export const post = sqliteTable("posts", {
     .notNull(),
 });
 
-// ─── Expenses ───
 export const expense = sqliteTable("expenses", {
   id: text("id")
     .primaryKey()
@@ -124,7 +118,6 @@ export const expense = sqliteTable("expenses", {
     .notNull(),
 });
 
-// ─── Awards ───
 // The points a user earned from a lesson. The primary key allows one award for each lesson a day.
 export const award = sqliteTable(
   "awards",
@@ -140,7 +133,6 @@ export const award = sqliteTable(
   (table) => [primaryKey({ columns: [table.userId, table.lessonId, table.awardedOn] })],
 );
 
-// ─── Relations ───
 export const relations = defineRelations({ post, user }, (r) => ({
   post: {
     user: r.one.user({ from: r.post.userId, to: r.user.id, optional: false }),

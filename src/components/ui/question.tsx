@@ -64,7 +64,7 @@ export default function Question(props: {
         {answered && (
           <div className={"mt-5"}>
             <Typography className={"text-lg font-bold"}>
-              {answer === question.answerIndex ? "Correct!" : "Not Quite"}
+              {answer === question.answerIndex ? "Correct" : "Not Quite"}
             </Typography>
             <Typography className={"mt-1"} color={"textSecondary"}>
               {question.explanation}

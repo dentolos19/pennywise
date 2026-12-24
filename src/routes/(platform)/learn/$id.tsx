@@ -192,7 +192,7 @@ function Result(props: { lesson: Lesson; answers: number[]; onReset: () => void 
         component={"h1"}
         tabIndex={-1}
       >
-        {passed ? "You Passed!" : "Not Quite"}
+        {passed ? "You Passed" : "Not Quite"}
       </Typography>
       <Typography className={"mt-2 text-lg"} color={"textSecondary"}>
         You answered {lesson.questions.length - missed.length} of {lesson.questions.length} questions correctly.
