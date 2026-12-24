@@ -1,7 +1,7 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { getRequestHeaders, setResponseHeader, setResponseStatus } from "@tanstack/react-start/server";
 
-import { requireUserId } from "#/lib/auth";
+import { requireUserId } from "#/lib/auth.server";
 import { RateLimitError } from "#/lib/rate-limit.server";
 
 /**

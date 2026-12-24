@@ -1,22 +1,8 @@
 import { expect, spyOn, test } from "bun:test";
 
-import { parseUserInput } from "better-auth/db";
+import { chatLimit, signUp } from "./helpers/environment";
 
-import { chatLimit } from "./environment";
-
-const { respondToChat } = await import("../src/lib/chat.server");
-const { getAuth } = await import("../src/lib/auth");
-
-async function signUp(email: string) {
-  const { headers } = await getAuth().api.signUpEmail({
-    body: { email, password: "a-long-test-password", name: "Chat" },
-    returnHeaders: true,
-  });
-  return headers
-    .getSetCookie()
-    .map((value) => value.split(";")[0])
-    .join("; ");
-}
+const { respondToChat } = await import("#/lib/chat.server");
 
 function chatRequest(cookie: string, messages: unknown[] | string) {
   return new Request("http://localhost/api/chat", {
@@ -29,7 +15,7 @@ function chatRequest(cookie: string, messages: unknown[] | string) {
 const message = (role: string, ...parts: unknown[]) => ({ id: crypto.randomUUID(), role, parts });
 const text = (value: string) => ({ type: "text", text: value });
 
-const invalidCookie = await signUp("chat-invalid@example.com");
+const { cookie: invalidCookie } = await signUp("ChatInvalid");
 
 for (const [name, body] of [
   ["malformed JSON", "{"],
@@ -76,7 +62,7 @@ test("chat rejects cross-origin browser requests", async () => {
 });
 
 test("chat limits each signed-in user and answers 429 before contacting the AI provider", async () => {
-  const cookie = await signUp("chat-limit@example.com");
+  const { cookie } = await signUp("ChatLimit");
   chatLimit.counts.clear();
   chatLimit.allowed = 0;
   const response = await respondToChat(chatRequest(cookie, [message("user", text("hello"))]));
@@ -87,7 +73,7 @@ test("chat limits each signed-in user and answers 429 before contacting the AI p
 });
 
 test("chat sends the provider only the latest user and assistant text", async () => {
-  const cookie = await signUp("chat-text@example.com");
+  const { cookie } = await signUp("ChatText");
   const requests: { url: string; body: string }[] = [];
   const log = spyOn(console, "error").mockImplementation(() => {});
   const fetched = spyOn(globalThis, "fetch").mockImplementation((async (
@@ -131,41 +117,4 @@ test("chat rejects a conversation without text", async () => {
   const body = JSON.stringify({ messages: [message("user", file)] });
   const response = await respondToChat(chatRequest(invalidCookie, body));
   expect(response.status).toBe(400);
-});
-
-test("auth does not accept client-supplied point balances", () => {
-  const options = getAuth().options;
-  expect(parseUserInput(options, { points: 9000 }, "create").points).toBe(0);
-  expect(() => parseUserInput(options, { points: 9000 }, "update")).toThrow();
-  expect(parseUserInput(options, { points: 0 }, "update")).not.toHaveProperty("points");
-});
-
-test("auth limits the profile fields a user can write", async () => {
-  const headers = new Headers({ cookie: await signUp("profile@example.com") });
-  const update = (body: Record<string, unknown>) => getAuth().api.updateUser({ body, headers });
-  await update({ name: "Sam", description: "Saving up.", monthlyBudget: 250 });
-  for (const body of [
-    { name: " " },
-    { name: "a".repeat(101) },
-    { description: "a".repeat(1001) },
-    { image: "http://tracker.example/pixel.png" },
-    { monthlyBudget: -1 },
-    { monthlyBudget: 1e12 },
-    { monthlyBudget: "250" },
-  ]) {
-    await expect(update(body)).rejects.toThrow();
-  }
-  const session = await getAuth().api.getSession({ headers });
-  expect(session!.user).toMatchObject({ name: "Sam", description: "Saving up.", monthlyBudget: 250 });
-  await expect(
-    getAuth().api.signUpEmail({
-      body: { email: "long@example.com", password: "a-long-test-password", name: "a".repeat(101) },
-    }),
-  ).rejects.toThrow();
-});
-
-test("auth handles an unauthenticated session request", async () => {
-  const response = await getAuth().handler(new Request("http://localhost/api/auth/get-session"));
-  expect(response.status).toBe(200);
-  expect(await response.json()).toBeNull();
 });

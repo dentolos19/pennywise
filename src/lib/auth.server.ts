@@ -60,14 +60,11 @@ function createAuth() {
 
 export type AppAuth = ReturnType<typeof createAuth>;
 
-let _auth: AppAuth | null = null;
+let auth: AppAuth | undefined;
 
 export function getAuth() {
-  if (_auth) return _auth;
-
-  const instance = createAuth();
-  _auth = instance;
-  return instance;
+  auth ??= createAuth();
+  return auth;
 }
 
 export async function requireUserId(headers: Headers) {

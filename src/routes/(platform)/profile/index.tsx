@@ -2,15 +2,15 @@ import { Button, Typography } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { useAuth } from "#/components/contexts/auth-context";
-import { useToast } from "#/components/contexts/toast-context";
 import { ButtonLink } from "#/components/ui/links";
 import { Page } from "#/components/ui/page";
 import Points from "#/components/ui/points";
 import UserAvatar from "#/components/ui/user-avatar";
 import lessons from "#/data/lessons.json";
+import { useAuth } from "#/hooks/use-auth";
+import { useLoad } from "#/hooks/use-load";
+import { useToast } from "#/hooks/use-toast";
 import { getPassedLessonsAction } from "#/lib/functions/rewards";
-import { useLoad } from "#/lib/use-load";
 import { pageHead } from "#/lib/utils";
 
 export const Route = createFileRoute("/(platform)/profile/")({

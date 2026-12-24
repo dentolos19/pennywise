@@ -1,24 +1,16 @@
 import { expect, test } from "bun:test";
 
-import { database } from "./environment";
+import { database, signUp } from "./helpers/environment";
 
-const { getAuth } = await import("../src/lib/auth");
-const { createExpense, deleteExpense, getExpense, getExpenses, updateExpense } = await import("../src/lib/expenses");
-const { createPost, deletePost, getPost, getPostsWithUsers, updatePost } = await import("../src/lib/posts");
-const { expenseInput, postInput } = await import("../src/lib/schemas");
+const { createExpense, deleteExpense, getExpense, getExpenses, updateExpense } = await import("#/lib/expenses.server");
+const { createPost, deletePost, getPost, getPostsWithUsers, updatePost } = await import("#/lib/posts.server");
+const { expenseInput, postInput } = await import("#/lib/schemas");
 
 const ISO_MILLISECONDS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-async function signUp(name: string) {
-  const { user } = await getAuth().api.signUpEmail({
-    body: { name, email: `${name.toLowerCase()}@example.com`, password: "correct-horse-battery" },
-  });
-  return user;
-}
-
 test("sign up stores Better Auth rows with ISO 8601 timestamps and integer booleans", async () => {
-  const user = await signUp("Ada");
+  const { user } = await signUp("Ada");
   expect(user.points).toBe(0);
   expect(user.createdAt).toBeInstanceOf(Date);
   const row = database.query<Record<string, unknown>, [string]>("SELECT * FROM users WHERE id = ?").get(user.id)!;
@@ -33,7 +25,7 @@ test("sign up stores Better Auth rows with ISO 8601 timestamps and integer boole
 });
 
 test("expenses round-trip dates and tags, newest first", async () => {
-  const user = await signUp("Grace");
+  const { user } = await signUp("Grace");
   const older = await createExpense(user.id, {
     name: "Lunch",
     date: new Date("2026-12-01T04:00:00.000Z"),
@@ -66,7 +58,7 @@ test("expenses round-trip dates and tags, newest first", async () => {
 });
 
 test("posts list newest first with their authors, and deleting a user removes their records", async () => {
-  const user = await signUp("Linus");
+  const { user } = await signUp("Linus");
   await createPost(user.id, { content: "First" });
   await Bun.sleep(5);
   await createPost(user.id, { content: "Second", mediaUrl: "https://example.com/image.png" });
@@ -99,8 +91,8 @@ test("writes accept only the fields a user may set, so a record cannot be moved 
 });
 
 test("a user cannot read, change, or delete another user's records", async () => {
-  const owner = await signUp("Margaret");
-  const other = await signUp("Mallory");
+  const { user: owner } = await signUp("Margaret");
+  const { user: other } = await signUp("Mallory");
   const post = (await createPost(owner.id, { content: "Mine" }))!;
   const input = { name: "Lunch", date: new Date("2026-12-01T04:00:00.000Z"), cost: 6.5, quantity: 1 };
   const expense = (await createExpense(owner.id, input))!;

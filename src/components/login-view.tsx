@@ -13,8 +13,8 @@ import {
 import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { useAuth } from "#/components/contexts/auth-context";
 import Form from "#/components/ui/form";
+import { useAuth } from "#/hooks/use-auth";
 
 /** Explains why Better Auth refused a sign-in or sign-up, given the fallback for the most likely reason. */
 function explain(error: unknown, fallback: string) {

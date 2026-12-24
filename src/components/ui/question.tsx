@@ -5,7 +5,7 @@ import { ButtonBase, Typography } from "@mui/material";
 
 import { cn } from "#/lib/utils";
 
-export type QuestionData = { statement: string; choices: string[]; answerIndex: number; explanation: string };
+type QuestionData = { statement: string; choices: string[]; answerIndex: number; explanation: string };
 
 /**
  * A multiple-choice question. Once answered, it marks the correct choice and the one that was picked, and explains why.

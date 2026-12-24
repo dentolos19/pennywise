@@ -2,15 +2,16 @@ import { Button } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { useToast } from "#/components/contexts/toast-context";
 import Loading from "#/components/loading";
+import MessageView from "#/components/message-view";
 import NotFound from "#/components/not-found";
 import ConfirmDialog from "#/components/ui/confirm-dialog";
-import MessageView from "#/components/views/message-view";
+import { useLoad } from "#/hooks/use-load";
+import { useToast } from "#/hooks/use-toast";
 import { deletePostAction, getPostAction, updatePostAction } from "#/lib/functions/posts";
-import { useLoad } from "#/lib/use-load";
 import { pageHead } from "#/lib/utils";
 
+import { explainFailure } from "./-components/failure";
 import PostForm from "./-components/post-form";
 
 export const Route = createFileRoute("/(platform)/community/$id")({
@@ -41,11 +42,10 @@ function EditPostPage() {
       toast.show({ message: "Your post has been updated.", severity: "success" });
       void navigate({ to: "/community" });
     } catch (error) {
-      const message =
-        error instanceof Error && error.message.startsWith("Too many ")
-          ? error.message
-          : "Unable to update your post. Please try again.";
-      toast.show({ message, severity: "error" });
+      toast.show({
+        message: explainFailure(error, "Unable to update your post. Please try again."),
+        severity: "error",
+      });
     }
   };
 
@@ -55,11 +55,10 @@ function EditPostPage() {
       toast.show({ message: "Your post has been deleted.", severity: "success" });
       void navigate({ to: "/community" });
     } catch (error) {
-      const message =
-        error instanceof Error && error.message.startsWith("Too many ")
-          ? error.message
-          : "Unable to delete your post. Please try again.";
-      toast.show({ message, severity: "error" });
+      toast.show({
+        message: explainFailure(error, "Unable to delete your post. Please try again."),
+        severity: "error",
+      });
     }
   };
 

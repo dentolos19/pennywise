@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { useAuth } from "#/components/contexts/auth-context";
 import { Page, PageHeader } from "#/components/ui/page";
 import items from "#/data/shop.json";
+import { useAuth } from "#/hooks/use-auth";
 import { pageHead } from "#/lib/utils";
 
 import ShopItem from "./-components/shop-item";

@@ -2,12 +2,12 @@ import { Button, LinearProgress, Skeleton, Typography } from "@mui/material";
 import dayjs from "dayjs";
 import { useState } from "react";
 
-import CategoryIcon from "#/components/ui/category-icon";
-import type { Expense } from "#/lib/expenses";
+import type { Expense } from "#/lib/expenses.server";
 import { dailyAllowance, formatMoney, totalOf, totalsByCategory } from "#/lib/money";
 import { cn } from "#/lib/utils";
 
 import BudgetDialog from "./budget-dialog";
+import CategoryIcon from "./category-icon";
 
 /** How many categories phones show at first, so the expenses are not far below. */
 const PREVIEW = 3;

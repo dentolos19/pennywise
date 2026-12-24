@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 /** Fills a page that has nothing else to show, such as one that failed to load. */
 export default function MessageView(props: {
   title: string;
-  message?: string;
+  message: string;
   onRetry?: () => void;
   children?: ReactNode;
 }) {
@@ -14,11 +14,9 @@ export default function MessageView(props: {
       <Typography className={"text-2xl font-bold"} component={"h1"}>
         {props.title}
       </Typography>
-      {props.message && (
-        <Typography className={"mt-2 max-w-md"} color={"textSecondary"}>
-          {props.message}
-        </Typography>
-      )}
+      <Typography className={"mt-2 max-w-md"} color={"textSecondary"}>
+        {props.message}
+      </Typography>
       <div className={"mt-6 flex flex-wrap justify-center gap-2 empty:hidden"}>
         {props.onRetry && (
           <Button variant={"contained"} onClick={props.onRetry}>

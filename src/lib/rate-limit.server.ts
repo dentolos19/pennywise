@@ -13,14 +13,11 @@ export async function withinLimit(limiter: Pick<RateLimit, "limit">, key: string
 
 /** Thrown when a signed-in user sends too many requests to a rate-limited server function. */
 export class RateLimitError extends Error {
-  constructor(message = "Too many requests. Wait a minute and try again.") {
-    super(message);
-    this.name = "RateLimitError";
-  }
+  override name = "RateLimitError";
 }
 
 /** Rejects a user action with a `RateLimitError` once the limiter refuses their key. */
-export async function limitUserAction(limiter: Pick<RateLimit, "limit">, userId: string, message?: string) {
+export async function limitUserAction(limiter: Pick<RateLimit, "limit">, userId: string, message: string) {
   if (!(await withinLimit(limiter, userId))) throw new RateLimitError(message);
 }
 

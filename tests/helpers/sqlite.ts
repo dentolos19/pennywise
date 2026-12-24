@@ -2,10 +2,10 @@ import { Database, type SQLQueryBindings } from "bun:sqlite";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const migrations = join(import.meta.dirname, "..", "migrations");
+const migrations = join(import.meta.dirname, "..", "..", "migrations");
 
 /** An in-memory SQLite database with every migration applied and foreign keys enforced, as D1 does. */
-export function sqlite() {
+function sqlite() {
   const database = new Database(":memory:");
   database.run("PRAGMA foreign_keys=ON");
   for (const name of readdirSync(migrations).sort()) {
@@ -16,7 +16,8 @@ export function sqlite() {
 }
 
 /** A D1 binding backed by SQLite. Statements run one at a time, and a batch runs atomically in one transaction. */
-export function d1(database = sqlite()) {
+export function d1() {
+  const database = sqlite();
   // D1 reports the rows a statement changed, so a SELECT reports none.
   const total = () => database.query<{ count: number }, []>("SELECT total_changes() AS count").get()!.count;
   function prepare(sql: string, values: SQLQueryBindings[] = []) {

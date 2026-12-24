@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useState } from "react";
 
-import { useAuth } from "#/components/contexts/auth-context";
+import { useAuth } from "#/hooks/use-auth";
 
 /**
  * Loads a page's data in the browser, again whenever `key` changes. A failure also checks the session, so someone whose

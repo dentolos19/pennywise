@@ -6,8 +6,8 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { type ReactNode, useState } from "react";
 
-import AuthProvider from "#/components/contexts/auth-context";
-import ToastProvider from "#/components/contexts/toast-context";
+import AuthProvider from "#/components/auth-provider";
+import ToastProvider from "#/components/toast-provider";
 import theme from "#/theme";
 
 /** An Emotion cache that puts every MUI style in the `mui` cascade layer, which `styles.css` orders with Tailwind's. */

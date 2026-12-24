@@ -7,11 +7,11 @@ import { Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { useAuth } from "#/components/contexts/auth-context";
 import { ButtonLink } from "#/components/ui/links";
 import Points from "#/components/ui/points";
 import Question from "#/components/ui/question";
 import lessons from "#/data/lessons.json";
+import { useAuth } from "#/hooks/use-auth";
 
 export const Route = createFileRoute("/(public)/")({
   component: Page,

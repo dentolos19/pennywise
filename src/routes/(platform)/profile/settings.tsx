@@ -1,11 +1,11 @@
 import { Button, TextField } from "@mui/material";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
-import { useAuth } from "#/components/contexts/auth-context";
-import { useToast } from "#/components/contexts/toast-context";
 import Form from "#/components/ui/form";
 import { ButtonLink } from "#/components/ui/links";
 import { Page, PageHeader } from "#/components/ui/page";
+import { useAuth } from "#/hooks/use-auth";
+import { useToast } from "#/hooks/use-toast";
 import { authClient } from "#/lib/auth-client";
 import { pageHead } from "#/lib/utils";
 
@@ -24,19 +24,16 @@ function SettingsPage() {
 
   const handleSave = async (data: FormData) => {
     try {
-      const name = data.get("name");
-      const description = data.get("description");
-      if (typeof name !== "string" || typeof description !== "string") throw new Error("Invalid profile data.");
       const { error } = await authClient.updateUser({
-        name,
-        description,
+        name: String(data.get("name")),
+        description: String(data.get("description")),
       });
       if (error) throw error;
     } catch {
       toast.show({ message: "Unable to save your settings. Please try again.", severity: "error" });
       return;
     }
-    void auth.refresh().catch(() => undefined);
+    void auth.refresh();
     toast.show({ message: "Your settings have been saved.", severity: "success" });
     void navigate({ to: "/profile" });
   };

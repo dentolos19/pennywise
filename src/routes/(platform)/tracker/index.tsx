@@ -3,12 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import dayjs from "dayjs";
 import { z } from "zod";
 
-import { useAuth } from "#/components/contexts/auth-context";
+import MessageView from "#/components/message-view";
 import Empty from "#/components/ui/empty";
 import { Page, PageHeader } from "#/components/ui/page";
-import MessageView from "#/components/views/message-view";
+import { useAuth } from "#/hooks/use-auth";
+import { useLoad } from "#/hooks/use-load";
 import { getExpensesAction } from "#/lib/functions/expenses";
-import { useLoad } from "#/lib/use-load";
 import { pageHead } from "#/lib/utils";
 
 import ExpenseList from "./-components/expense-list";

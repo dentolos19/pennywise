@@ -2,7 +2,7 @@ import { expect, spyOn, test } from "bun:test";
 
 import { limitAuthRequest, limitUserAction, RateLimitError } from "#/lib/rate-limit.server";
 
-import { rateLimit } from "./environment";
+import { rateLimit } from "./helpers/environment";
 
 function request(path: string, init: { ip?: string; method?: string } = {}) {
   const { ip = "203.0.113.7", method = "POST" } = init;

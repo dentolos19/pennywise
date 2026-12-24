@@ -5,18 +5,17 @@ import { Alert, Button, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { useAuth } from "#/components/contexts/auth-context";
 import NotFound from "#/components/not-found";
 import { ButtonLink, IconButtonLink } from "#/components/ui/links";
 import { Page } from "#/components/ui/page";
 import Points from "#/components/ui/points";
 import Question from "#/components/ui/question";
 import lessons from "#/data/lessons.json";
+import { useAuth } from "#/hooks/use-auth";
+import { useLoad } from "#/hooks/use-load";
 import { completeLessonAction, getPassedLessonsAction } from "#/lib/functions/rewards";
 import { formatPoints } from "#/lib/money";
-import { shuffle } from "#/lib/shuffle";
-import { useLoad } from "#/lib/use-load";
-import { cn } from "#/lib/utils";
+import { cn, shuffle } from "#/lib/utils";
 
 const find = (id: string) => lessons.find((lesson) => lesson.id === id);
 

@@ -10,7 +10,7 @@ import {
 } from "ai";
 import { env } from "cloudflare:workers";
 
-import { getAuth } from "#/lib/auth";
+import { getAuth } from "#/lib/auth.server";
 import { withinLimit } from "#/lib/rate-limit.server";
 
 // A request resends the whole conversation, so these bound what one request can spend.
@@ -48,7 +48,7 @@ export async function respondToChat(request: Request) {
   }
 
   const session = await getAuth().api.getSession({ headers: request.headers });
-  if (!session?.user?.id) return Response.json({ error: "Authentication required." }, { status: 401 });
+  if (!session) return Response.json({ error: "Authentication required." }, { status: 401 });
 
   let payload;
   try {
@@ -85,8 +85,8 @@ export async function respondToChat(request: Request) {
     baseURL: "https://openrouter.ai/api/v1",
     apiKey: env.OPENROUTER_API_KEY,
     headers: {
-      "HTTP-Referer": env.OPENROUTER_REFERER || "",
-      "X-OpenRouter-Title": env.OPENROUTER_TITLE || "",
+      "HTTP-Referer": env.OPENROUTER_REFERER,
+      "X-OpenRouter-Title": env.OPENROUTER_TITLE,
     },
   });
 

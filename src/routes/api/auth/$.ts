@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 
-import { getAuth } from "#/lib/auth";
+import { getAuth } from "#/lib/auth.server";
 import { methodNotAllowed } from "#/lib/http.server";
 import { limitAuthRequest } from "#/lib/rate-limit.server";
 

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
 
 import { requireUser } from "#/lib/functions/middleware";
-import { createPost, deletePost, getPost, getPostsWithUsers, updatePost } from "#/lib/posts";
+import { createPost, deletePost, getPost, getPostsWithUsers, updatePost } from "#/lib/posts.server";
 import { limitUserAction } from "#/lib/rate-limit.server";
 import { postInput, recordId } from "#/lib/schemas";
 

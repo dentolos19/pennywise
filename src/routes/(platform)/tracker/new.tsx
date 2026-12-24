@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
-import { useToast } from "#/components/contexts/toast-context";
+import { useToast } from "#/hooks/use-toast";
 import { createExpenseAction } from "#/lib/functions/expenses";
 import type { ExpenseInput } from "#/lib/schemas";
 import { pageHead } from "#/lib/utils";

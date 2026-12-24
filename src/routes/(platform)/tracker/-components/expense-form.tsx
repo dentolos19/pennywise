@@ -4,16 +4,17 @@ import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
 import { type ReactNode, useId, useState } from "react";
 
-import CategoryIcon from "#/components/ui/category-icon";
 import Form from "#/components/ui/form";
 import { ButtonLink } from "#/components/ui/links";
-import MoneyField from "#/components/ui/money-field";
 import { Page, PageHeader } from "#/components/ui/page";
 import { categories, type Category, isCategory } from "#/lib/categories";
-import type { Expense } from "#/lib/expenses";
+import type { Expense } from "#/lib/expenses.server";
 import { formatMoney, parseMoney, totalOf } from "#/lib/money";
 import { type ExpenseInput, expenseInput } from "#/lib/schemas";
 import { cn } from "#/lib/utils";
+
+import CategoryIcon from "./category-icon";
+import MoneyField from "./money-field";
 
 const messages: Record<string, string> = {
   cost: "Enter an amount from $0.01 to $1,000,000.",

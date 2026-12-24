@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireUser } from "#/lib/functions/middleware";
-import { completeLesson, getPassedLessons, redeemItem } from "#/lib/rewards";
+import { completeLesson, getPassedLessons, redeemItem } from "#/lib/rewards.server";
 
 export const completeLessonAction = createServerFn({ method: "POST" })
   .middleware([requireUser])

@@ -1,12 +1,9 @@
-import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
-import { database } from "./environment";
+import { database } from "./helpers/environment";
 
 const { awardDate, completeLesson, getPassedLessons, itemCost, lessonReward, redeemItem } =
-  await import("../src/lib/rewards");
+  await import("#/lib/rewards.server");
 
 function createUser(id: string, points = 0) {
   const now = new Date().toISOString();
@@ -58,6 +55,9 @@ test("a lesson awards its points once a day, however often it is submitted", asy
   expect(await submit("2026-12-24")).toEqual({ earned: 1000 });
   expect(points("repeater")).toBe(2000);
   expect(await getPassedLessons("bystander")).toEqual([]);
+
+  database.run("DELETE FROM users WHERE id = 'repeater'");
+  expect(await getPassedLessons("repeater")).toEqual([]);
 });
 
 test("a new day starts at midnight in Singapore", () => {
@@ -74,30 +74,4 @@ test("a redemption deducts the cost once and never leaves a negative balance", a
   expect(results.map((result) => result.status).sort()).toEqual(["fulfilled", "rejected"]);
   await expect(redeemItem("shopper", "Unknown reward")).rejects.toThrow();
   expect(points("shopper")).toBe(500);
-});
-
-test("the lesson_awards migration preserves existing rows and cascades user deletions", () => {
-  const migrations = join(import.meta.dirname, "..", "migrations");
-  const db = new Database(":memory:");
-  db.run("PRAGMA foreign_keys=ON");
-  db.exec(readFileSync(join(migrations, "20261220024206_initial_schema", "migration.sql"), "utf8"));
-  const now = new Date().toISOString();
-  db.run("INSERT INTO users (id, name, email, points, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)", [
-    "existing",
-    "Existing",
-    "existing@example.com",
-    3500,
-    now,
-    now,
-  ]);
-  db.exec(readFileSync(join(migrations, "20261223104442_lesson_awards", "migration.sql"), "utf8"));
-  expect(db.query<{ points: number }, []>("SELECT points FROM users WHERE id = 'existing'").get()?.points).toBe(3500);
-  db.run("INSERT INTO awards (user_id, lesson_id, awarded_on, points) VALUES (?, ?, ?, ?)", [
-    "existing",
-    "lv1",
-    "2026-12-23",
-    1000,
-  ]);
-  db.run("DELETE FROM users WHERE id = 'existing'");
-  expect(db.query<{ count: number }, []>("SELECT COUNT(*) AS count FROM awards").get()?.count).toBe(0);
 });

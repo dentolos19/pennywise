@@ -1,5 +1,5 @@
+import MessageView from "#/components/message-view";
 import { ButtonLink } from "#/components/ui/links";
-import MessageView from "#/components/views/message-view";
 
 export default function NotFound() {
   return (

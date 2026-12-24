@@ -1,11 +1,11 @@
 import { Button, Card, CardMedia, LinearProgress, Typography } from "@mui/material";
 import { useState } from "react";
 
-import { useAuth } from "#/components/contexts/auth-context";
-import { useToast } from "#/components/contexts/toast-context";
 import ConfirmDialog from "#/components/ui/confirm-dialog";
 import Points from "#/components/ui/points";
 import type items from "#/data/shop.json";
+import { useAuth } from "#/hooks/use-auth";
+import { useToast } from "#/hooks/use-toast";
 import { redeemItemAction } from "#/lib/functions/rewards";
 import { formatPoints } from "#/lib/money";
 import { cn } from "#/lib/utils";
@@ -24,7 +24,7 @@ export default function ShopItem(props: { item: (typeof items)[number]; balance:
       toast.show({ message: "Unable to redeem this item. Check your points and try again.", severity: "error" });
       return;
     }
-    void auth.refresh().catch(() => undefined);
+    void auth.refresh();
     toast.show({
       message: `${formatPoints(item.points)} deducted. This is a demo, so nothing will be delivered.`,
       severity: "success",

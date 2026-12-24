@@ -1,11 +1,12 @@
 import { Typography } from "@mui/material";
 import dayjs from "dayjs";
 
-import CategoryIcon from "#/components/ui/category-icon";
 import { CardActionAreaLink } from "#/components/ui/links";
 import { categoryOf } from "#/lib/categories";
-import type { Expense } from "#/lib/expenses";
+import type { Expense } from "#/lib/expenses.server";
 import { formatMoney, totalOf } from "#/lib/money";
+
+import CategoryIcon from "./category-icon";
 
 function dayLabel(date: Date) {
   const day = dayjs(date);

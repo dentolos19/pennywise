@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import lessons from "#/data/lessons.json";
 import { nextLesson } from "#/lib/lessons";
-import { shuffle } from "#/lib/shuffle";
+import { shuffle } from "#/lib/utils";
 
 describe("lessons", () => {
   test("every question has a valid answer and an explanation", () => {

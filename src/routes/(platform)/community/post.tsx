@@ -1,9 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
-import { useToast } from "#/components/contexts/toast-context";
+import { useToast } from "#/hooks/use-toast";
 import { createPostAction } from "#/lib/functions/posts";
 import { pageHead } from "#/lib/utils";
 
+import { explainFailure } from "./-components/failure";
 import PostForm from "./-components/post-form";
 
 export const Route = createFileRoute("/(platform)/community/post")({
@@ -22,11 +23,10 @@ function CreatePostPage() {
       toast.show({ message: "Your post has been created.", severity: "success" });
       void navigate({ to: "/community" });
     } catch (error) {
-      const message =
-        error instanceof Error && error.message.startsWith("Too many ")
-          ? error.message
-          : "Unable to create your post. Please try again.";
-      toast.show({ message, severity: "error" });
+      toast.show({
+        message: explainFailure(error, "Unable to create your post. Please try again."),
+        severity: "error",
+      });
     }
   };
 

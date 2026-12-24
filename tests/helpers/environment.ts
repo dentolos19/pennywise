@@ -21,7 +21,6 @@ export function rateLimit() {
 }
 
 export const chatLimit = rateLimit();
-export const postLimit = rateLimit();
 
 mock.module("cloudflare:workers", () => ({
   env: {
@@ -30,6 +29,17 @@ mock.module("cloudflare:workers", () => ({
     CHAT_LIMIT: chatLimit,
     DATABASE: binding,
     OPENROUTER_API_KEY: "test-key",
-    POST_LIMIT: postLimit,
+    OPENROUTER_REFERER: "http://localhost",
+    OPENROUTER_TITLE: "Pennywise (Test)",
   },
 }));
+
+/** Creates a user and returns it with the cookie of its session. */
+export async function signUp(name: string) {
+  const { getAuth } = await import("#/lib/auth.server");
+  const { headers, response } = await getAuth().api.signUpEmail({
+    body: { name, email: `${name.toLowerCase()}@example.com`, password: "a-long-test-password" },
+    returnHeaders: true,
+  });
+  return { cookie: headers.getSetCookie()[0]!.split(";")[0]!, user: response.user };
+}

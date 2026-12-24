@@ -7,12 +7,14 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { type MouseEvent, useState } from "react";
 
-import { useAuth } from "#/components/contexts/auth-context";
-import { useToast } from "#/components/contexts/toast-context";
 import ConfirmDialog from "#/components/ui/confirm-dialog";
 import UserAvatar from "#/components/ui/user-avatar";
+import { useAuth } from "#/hooks/use-auth";
+import { useToast } from "#/hooks/use-toast";
 import { deletePostAction } from "#/lib/functions/posts";
-import type { PostWithUser } from "#/lib/posts";
+import type { PostWithUser } from "#/lib/posts.server";
+
+import { explainFailure } from "./failure";
 
 dayjs.extend(relativeTime);
 
@@ -40,25 +42,24 @@ export default function PostItem(props: { data: PostWithUser; onDeleted: () => v
       toast.show({ message: "Your post has been deleted.", severity: "success" });
       props.onDeleted();
     } catch (error) {
-      const message =
-        error instanceof Error && error.message.startsWith("Too many ")
-          ? error.message
-          : "Unable to delete your post. Please try again.";
-      toast.show({ message, severity: "error" });
+      toast.show({
+        message: explainFailure(error, "Unable to delete your post. Please try again."),
+        severity: "error",
+      });
     }
   };
 
   const createdAt = dayjs(props.data.createdAt);
-  const own = auth.user?.id === props.data.user?.id;
+  const own = auth.user?.id === props.data.user.id;
   const menuId = `post-menu-${props.data.id}`;
 
   return (
     <Card className={"rounded-2xl border border-divider"} component={"li"}>
       <div className={"flex items-center gap-3 py-3 pr-2 pl-5"}>
-        <UserAvatar name={props.data.user?.name} />
+        <UserAvatar name={props.data.user.name} />
         <div className={"min-w-0 flex-1"}>
           <Typography className={"font-semibold wrap-anywhere"} component={"h2"}>
-            {props.data.user?.name || "Unknown User"}
+            {props.data.user.name || "Unknown User"}
           </Typography>
           <Typography className={"text-sm"} color={"textSecondary"}>
             <time dateTime={createdAt.toISOString()} title={createdAt.format("MMMM D, YYYY h:mm A")}>

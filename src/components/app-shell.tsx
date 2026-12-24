@@ -8,12 +8,12 @@ import { BottomNavigation, List, ListItem, ListItemIcon, ListItemText } from "@m
 import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-import { useAuth } from "#/components/contexts/auth-context";
 import Loading from "#/components/loading";
+import LoginView from "#/components/login-view";
+import MessageView from "#/components/message-view";
 import { BottomNavigationActionLink, IconButtonLink, ListItemButtonLink } from "#/components/ui/links";
 import Points from "#/components/ui/points";
-import LoginView from "#/components/views/login-view";
-import MessageView from "#/components/views/message-view";
+import { useAuth } from "#/hooks/use-auth";
 
 const links = [
   { label: "Learn", icon: <SchoolIcon />, href: "/learn" },

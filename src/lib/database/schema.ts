@@ -3,7 +3,7 @@ import { customType, index, integer, primaryKey, real, sqliteTable, text } from 
 
 // Timestamps are UTC ISO 8601 text with milliseconds, the format of `Date.prototype.toISOString`, so they sort and
 // compare as text. The app reads and writes them as `Date` objects, and raw SQL writes the same format with `now`.
-export const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
+const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
 
 const timestamp = customType<{ data: Date; driverData: string }>({
   dataType: () => "text",
@@ -141,23 +141,8 @@ export const award = sqliteTable(
 );
 
 // ─── Relations ───
-export const relations = defineRelations({ user, session, account, verification, post, expense }, (r) => ({
-  user: {
-    sessions: r.many.session(),
-    accounts: r.many.account(),
-    posts: r.many.post(),
-    expenses: r.many.expense(),
-  },
-  session: {
-    user: r.one.user({ from: r.session.userId, to: r.user.id, optional: false }),
-  },
-  account: {
-    user: r.one.user({ from: r.account.userId, to: r.user.id, optional: false }),
-  },
+export const relations = defineRelations({ post, user }, (r) => ({
   post: {
     user: r.one.user({ from: r.post.userId, to: r.user.id, optional: false }),
-  },
-  expense: {
-    user: r.one.user({ from: r.expense.userId, to: r.user.id, optional: false }),
   },
 }));

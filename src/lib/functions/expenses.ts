@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { createExpense, deleteExpense, getExpense, getExpenses, updateExpense } from "#/lib/expenses";
+import { createExpense, deleteExpense, getExpense, getExpenses, updateExpense } from "#/lib/expenses.server";
 import { requireUser } from "#/lib/functions/middleware";
 import { expenseInput, recordId } from "#/lib/schemas";
 

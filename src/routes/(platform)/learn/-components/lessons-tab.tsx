@@ -1,9 +1,9 @@
 import { Skeleton, Typography } from "@mui/material";
 
 import lessons from "#/data/lessons.json";
+import { useLoad } from "#/hooks/use-load";
 import { getPassedLessonsAction } from "#/lib/functions/rewards";
 import { nextLesson } from "#/lib/lessons";
-import { useLoad } from "#/lib/use-load";
 
 import FeaturedLesson from "./featured-lesson";
 import LessonItem from "./lesson-item";

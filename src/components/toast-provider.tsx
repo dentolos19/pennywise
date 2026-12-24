@@ -1,26 +1,9 @@
 import { Alert, Snackbar, type SnackbarCloseReason } from "@mui/material";
-import React, { createContext, type SyntheticEvent, useContext, useRef, useState } from "react";
+import { type ReactNode, type SyntheticEvent, useRef, useState } from "react";
 
-type ToastProps = {
-  message: string;
-  severity: "success" | "info" | "warning" | "error";
-};
+import { ToastContext, type ToastProps } from "#/hooks/use-toast";
 
-type ToastContextProps = {
-  show: (props: ToastProps) => void;
-};
-
-const ToastContext = createContext<ToastContextProps>({
-  show: () => {
-    throw new Error("Function not implemented.");
-  },
-});
-
-export function useToast() {
-  return useContext(ToastContext);
-}
-
-export default function ToastProvider(props: { children: React.ReactNode }) {
+export default function ToastProvider(props: { children: ReactNode }) {
   const nextKey = useRef(0);
   const [state, setState] = useState<{
     open: boolean;
@@ -51,7 +34,7 @@ export default function ToastProvider(props: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ show: addToast }}>
       {props.children}
       <Snackbar
-        key={toast ? toast.key : undefined}
+        key={toast?.key}
         open={state.open}
         autoHideDuration={5000}
         onClose={handleClose}

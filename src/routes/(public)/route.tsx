@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import { useAuth } from "#/components/contexts/auth-context";
 import { ButtonLink } from "#/components/ui/links";
+import { useAuth } from "#/hooks/use-auth";
 
 export const Route = createFileRoute("/(public)")({
   component: Layout,

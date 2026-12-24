@@ -1,11 +1,11 @@
 import { Skeleton } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 
+import MessageView from "#/components/message-view";
 import Empty from "#/components/ui/empty";
 import { Page, PageHeader } from "#/components/ui/page";
-import MessageView from "#/components/views/message-view";
+import { useLoad } from "#/hooks/use-load";
 import { getPostsWithUsersAction } from "#/lib/functions/posts";
-import { useLoad } from "#/lib/use-load";
 import { pageHead } from "#/lib/utils";
 
 import PostItem from "./-components/post-item";

@@ -1,13 +1,14 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "@mui/material";
 import { useState } from "react";
 
-import { useAuth } from "#/components/contexts/auth-context";
-import { useToast } from "#/components/contexts/toast-context";
 import Form from "#/components/ui/form";
-import MoneyField from "#/components/ui/money-field";
+import { useAuth } from "#/hooks/use-auth";
+import { useToast } from "#/hooks/use-toast";
 import { authClient } from "#/lib/auth-client";
 import { parseMoney } from "#/lib/money";
 import { budgetInput } from "#/lib/schemas";
+
+import MoneyField from "./money-field";
 
 export default function BudgetDialog(props: { budget: number; open: boolean; onClose: () => void }) {
   const auth = useAuth();
@@ -30,7 +31,7 @@ export default function BudgetDialog(props: { budget: number; open: boolean; onC
       toast.show({ message: "Unable to save your monthly budget. Please try again.", severity: "error" });
       return;
     }
-    void auth.refresh().catch(() => undefined);
+    void auth.refresh();
     props.onClose();
     toast.show({ message: "Your monthly budget has been saved.", severity: "success" });
   };
