@@ -25,6 +25,8 @@
 - The public landing page lives in `src/routes/(public)/`, and signed-in pages live in `src/routes/(platform)/` inside [`src/components/app-shell.tsx`](src/components/app-shell.tsx).
 - From the `md` breakpoint, the shell has a sidebar with the pages, the user's points, and the profile. On phones, it has a header with the points and the profile, and a navigation bar at the bottom.
 - Wrap a page in `Page` and start it with `PageHeader`, both from [`src/components/ui/page.tsx`](src/components/ui/page.tsx). Forms and feeds narrow it with a class such as `max-w-2xl`. The header's action is a button beside the title, or on phones a floating button.
+- The learn page features one lesson, the next to take, above the others. On phones, shop items are rows with a small photo, and the budget shows its top three categories, so lists stay short.
+- Content that grows after an action, such as a question's explanation, starts at the top of the page and grows downward, so what was tapped stays in place.
 - Every page ends with a slim notice that the app is a concept, not for use in real situations. [`src/components/concept-notice.tsx`](src/components/concept-notice.tsx) stays fixed at the bottom of the screen, so anything pinned there or sized to the screen subtracts `--bottom-height`, which also covers the navigation bar.
 
 ## Components
