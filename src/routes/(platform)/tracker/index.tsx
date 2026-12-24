@@ -42,7 +42,7 @@ function TrackerPage() {
   return (
     <Page busy={loading} className={"max-md:pb-24"}>
       <PageHeader title={"Budgeting"} action={{ label: "Add Expense", to: "/tracker/new" }} />
-      <div className={"grid items-start gap-x-8 gap-y-8 lg:grid-cols-[22rem_minmax(0,1fr)]"}>
+      <div className={"grid grid-cols-1 items-start gap-x-8 gap-y-8 lg:grid-cols-[22rem_minmax(0,1fr)]"}>
         <Summary budget={auth.user.monthlyBudget ?? 0} expenses={thisMonth} />
         <section>
           <div className={"mb-4 flex min-h-11 items-center justify-between gap-4"}>
