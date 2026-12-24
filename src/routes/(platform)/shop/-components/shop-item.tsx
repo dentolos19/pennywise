@@ -32,25 +32,28 @@ export default function ShopItem(props: { item: (typeof items)[number]; balance:
   };
 
   return (
-    <Card className={"flex flex-col rounded-2xl border border-divider"} component={"li"}>
+    <Card className={"flex rounded-2xl border border-divider sm:flex-col"} component={"li"}>
       <CardMedia
-        className={cn("h-40", item.imageUrl === "/assets/voucher.jpg" && "bg-[#fdfdf8] object-contain p-2")}
+        className={cn(
+          "w-24 shrink-0 sm:h-40 sm:w-full",
+          item.imageUrl === "/assets/voucher.jpg" && "bg-[#fdfdf8] object-contain p-2",
+        )}
         component={"img"}
         image={item.imageUrl}
         loading={"lazy"}
         alt={""}
       />
-      <div className={"flex flex-1 flex-col p-5"}>
-        <Typography className={"text-xl font-bold"} component={"h2"}>
+      <div className={"flex min-w-0 flex-1 flex-col p-4 sm:p-5"}>
+        <Typography className={"text-lg leading-snug font-bold sm:text-xl"} component={"h2"}>
           {item.name}
         </Typography>
-        <Typography className={"mt-1 mb-5 flex-1"} color={"textSecondary"}>
+        <Typography className={"mt-1 mb-3 flex-1 max-sm:text-sm sm:mb-5"} color={"textSecondary"}>
           {item.description}
         </Typography>
-        <div className={"flex min-h-11 items-center justify-between gap-4"}>
+        <div className={"flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-2"}>
           <Points value={item.points} />
           {missing > 0 ? (
-            <div className={"w-32 text-right"}>
+            <div className={"w-full sm:w-32 sm:text-right"}>
               <LinearProgress
                 aria-hidden
                 className={"h-1.5 rounded-full bg-track [&>.MuiLinearProgress-bar]:bg-coin"}

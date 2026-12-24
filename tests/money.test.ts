@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { categoryOf } from "#/lib/categories";
-import { formatMoney, formatPoints, parseMoney, totalOf, totalsByCategory } from "#/lib/money";
+import { dailyAllowance, formatMoney, formatPoints, parseMoney, totalOf, totalsByCategory } from "#/lib/money";
 
 test("typed amounts allow a currency sign, a decimal comma, and thousands separators", () => {
   for (const [text, amount] of [
@@ -44,4 +44,11 @@ test("money and points are easy to read", () => {
   expect(formatMoney(1234.5)).toBe("$1,234.50");
   expect(formatPoints(4500)).toBe("4,500 points");
   expect(formatPoints(1)).toBe("1 point");
+});
+
+test("the daily allowance never adds up to more than what is left", () => {
+  expect(dailyAllowance(128.8, 8)).toBe(16.1);
+  expect(dailyAllowance(10, 3)).toBe(3.33);
+  expect(dailyAllowance(0.29, 1)).toBe(0.29);
+  expect(dailyAllowance(0.05, 8)).toBe(0);
 });

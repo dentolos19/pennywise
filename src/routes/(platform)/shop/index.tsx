@@ -27,7 +27,7 @@ function ShopPage() {
           "These rewards are examples. Redeeming one only deducts points; no item or email will be delivered."
         }
       />
-      <ul className={"grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
+      <ul className={"grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"}>
         {sorted.map((item) => (
           <ShopItem key={item.name} item={item} balance={points} />
         ))}

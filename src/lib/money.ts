@@ -27,6 +27,11 @@ export function totalOf(expenses: Amount[]) {
   return expenses.reduce((total, expense) => total + toCents(expense), 0) / 100;
 }
 
+/** What can be spent on each remaining day without passing the budget, rounded down to a cent. */
+export function dailyAllowance(left: number, days: number) {
+  return Math.floor(Math.round(left * 100) / days) / 100;
+}
+
 /** The spending in each category, largest first. */
 export function totalsByCategory(expenses: (Amount & { tags: string[] })[]) {
   const totals = new Map<Category, (Amount & { tags: string[] })[]>();
