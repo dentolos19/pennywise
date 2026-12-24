@@ -3,13 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Page, PageHeader } from "#/components/ui/page";
 import { useAuth } from "#/hooks/use-auth";
 import items from "#/lib/data/shop.json";
-import { pageHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 import ShopItem from "./-components/shop-item";
 
 export const Route = createFileRoute("/(platform)/shop/")({
-  head: pageHead("Shop"),
   component: ShopPage,
+  head: () => pageHead("Shop"),
 });
 
 const sorted = [...items].sort((first, second) => first.points - second.points);

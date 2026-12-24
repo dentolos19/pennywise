@@ -6,13 +6,13 @@ import Empty from "#/components/ui/empty";
 import { Page, PageHeader } from "#/components/ui/page";
 import { useLoad } from "#/hooks/use-load";
 import { getPostsWithUsersAction } from "#/lib/functions/posts";
-import { pageHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 import PostItem from "./-components/post-item";
 
 export const Route = createFileRoute("/(platform)/community/")({
-  head: pageHead("Community"),
   component: CommunityPage,
+  head: () => pageHead("Community"),
 });
 
 function CommunityPage() {

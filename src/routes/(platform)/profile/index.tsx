@@ -11,11 +11,11 @@ import { useLoad } from "#/hooks/use-load";
 import { useToast } from "#/hooks/use-toast";
 import lessons from "#/lib/data/lessons.json";
 import { getPassedLessonsAction } from "#/lib/functions/rewards";
-import { pageHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 export const Route = createFileRoute("/(platform)/profile/")({
-  head: pageHead("Profile"),
   component: ProfilePage,
+  head: () => pageHead("Profile"),
 });
 
 function ProfilePage() {

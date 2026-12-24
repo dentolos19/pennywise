@@ -7,11 +7,12 @@ import { DefaultChatTransport } from "ai";
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import Markdown, { type Components } from "react-markdown";
 
-import { cn, pageHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
+import { cn } from "#/lib/utils";
 
 export const Route = createFileRoute("/(platform)/chat")({
-  head: pageHead("Assistance"),
   component: ChatPage,
+  head: () => pageHead("Assistance"),
 });
 
 const suggestions = [
@@ -103,7 +104,7 @@ function ChatPage() {
           </div>
           {empty && (
             <div className={"my-auto flex flex-col items-center py-6 text-center"}>
-              <img className={"size-24"} src={"/android-chrome-192x192.png"} width={96} height={96} alt={""} />
+              <img className={"size-24"} src={"/icon-192.png"} width={96} height={96} alt={""} />
               <Typography className={"mt-4 text-xl font-semibold"} component={"h2"}>
                 What would you like to understand?
               </Typography>

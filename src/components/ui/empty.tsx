@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 export default function Empty(props: { title: string; message: string; children?: ReactNode }) {
   return (
     <div className={"flex flex-col items-center px-4 py-10 text-center"}>
-      <img className={"mb-4 size-20"} src={"/android-chrome-192x192.png"} alt={""} />
+      <img className={"mb-4 size-20"} src={"/icon-192.png"} alt={""} />
       <Typography className={"text-xl font-semibold"} component={"h2"}>
         {props.title}
       </Typography>

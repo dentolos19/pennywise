@@ -9,14 +9,14 @@ import ConfirmDialog from "#/components/ui/confirm-dialog";
 import { useLoad } from "#/hooks/use-load";
 import { useToast } from "#/hooks/use-toast";
 import { deletePostAction, getPostAction, updatePostAction } from "#/lib/functions/posts";
-import { pageHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 import { explainFailure } from "./-components/failure";
 import PostForm from "./-components/post-form";
 
 export const Route = createFileRoute("/(platform)/community/$id")({
-  head: pageHead("Edit Post"),
   component: EditPostPage,
+  head: () => pageHead("Edit Post"),
 });
 
 function EditPostPage() {

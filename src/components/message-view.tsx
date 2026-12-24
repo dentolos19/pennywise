@@ -10,7 +10,7 @@ export default function MessageView(props: {
 }) {
   return (
     <div className={"flex min-h-[60dvh] flex-1 flex-col items-center justify-center p-6 text-center"}>
-      <img className={"mb-5 size-24"} src={"/android-chrome-192x192.png"} alt={""} />
+      <img className={"mb-5 size-24"} src={"/icon-192.png"} alt={""} />
       <Typography className={"text-2xl font-bold"} component={"h1"}>
         {props.title}
       </Typography>

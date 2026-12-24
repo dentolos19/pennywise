@@ -15,12 +15,13 @@ import { useLoad } from "#/hooks/use-load";
 import lessons from "#/lib/data/lessons.json";
 import { completeLessonAction, getPassedLessonsAction } from "#/lib/functions/rewards";
 import { formatPoints } from "#/lib/money";
+import { pageHead } from "#/lib/seo";
 import { cn, shuffle } from "#/lib/utils";
 
 const find = (id: string) => lessons.find((lesson) => lesson.id === id);
 
 export const Route = createFileRoute("/(platform)/learn/$id")({
-  head: ({ params }) => ({ meta: [{ title: `${find(params.id)?.name ?? "Page Not Found"} | Pennywise` }] }),
+  head: ({ params }) => pageHead(find(params.id)?.name ?? "Page Not Found"),
   component: LessonPage,
 });
 
@@ -184,7 +185,7 @@ function Result(props: { lesson: Lesson; answers: number[]; onReset: () => void 
 
   return (
     <Panel>
-      {passed && <img className={"mb-4 size-20"} src={"/android-chrome-192x192.png"} width={80} height={80} alt={""} />}
+      {passed && <img className={"mb-4 size-20"} src={"/icon-192.png"} width={80} height={80} alt={""} />}
       <Typography
         ref={heading}
         className={"text-3xl font-bold tracking-tight outline-none"}

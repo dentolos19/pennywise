@@ -9,15 +9,15 @@ import { Page, PageHeader } from "#/components/ui/page";
 import { useAuth } from "#/hooks/use-auth";
 import { useLoad } from "#/hooks/use-load";
 import { getExpensesAction } from "#/lib/functions/expenses";
-import { pageHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 import ExpenseList from "./-components/expense-list";
 import Summary from "./-components/summary";
 
 export const Route = createFileRoute("/(platform)/tracker/")({
   validateSearch: z.object({ show: z.enum(["all"]).optional().catch(undefined) }),
-  head: pageHead("Budgeting"),
   component: TrackerPage,
+  head: () => pageHead("Budgeting"),
 });
 
 function TrackerPage() {

@@ -2,14 +2,14 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { useToast } from "#/hooks/use-toast";
 import { createPostAction } from "#/lib/functions/posts";
-import { pageHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 import { explainFailure } from "./-components/failure";
 import PostForm from "./-components/post-form";
 
 export const Route = createFileRoute("/(platform)/community/post")({
-  head: pageHead("Create Post"),
   component: CreatePostPage,
+  head: () => pageHead("Create Post"),
 });
 
 function CreatePostPage() {

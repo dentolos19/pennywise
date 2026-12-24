@@ -3,15 +3,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { Page, PageHeader } from "#/components/ui/page";
-import { pageHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 import LessonsTab from "./-components/lessons-tab";
 import ResourcesTab from "./-components/resources-tab";
 
 export const Route = createFileRoute("/(platform)/learn/")({
   validateSearch: z.object({ tab: z.enum(["resources"]).optional().catch(undefined) }),
-  head: pageHead("Learn"),
   component: LearnPage,
+  head: () => pageHead("Learn"),
 });
 
 function LearnPage() {

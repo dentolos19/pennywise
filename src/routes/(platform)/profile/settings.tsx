@@ -7,11 +7,11 @@ import { Page, PageHeader } from "#/components/ui/page";
 import { useAuth } from "#/hooks/use-auth";
 import { useToast } from "#/hooks/use-toast";
 import { authClient } from "#/lib/auth-client";
-import { pageHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 export const Route = createFileRoute("/(platform)/profile/settings")({
-  head: pageHead("Settings"),
   component: SettingsPage,
+  head: () => pageHead("Settings"),
 });
 
 function SettingsPage() {

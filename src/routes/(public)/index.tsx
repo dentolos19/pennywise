@@ -12,9 +12,11 @@ import Points from "#/components/ui/points";
 import Question from "#/components/ui/question";
 import { useAuth } from "#/hooks/use-auth";
 import lessons from "#/lib/data/lessons.json";
+import { homeHead } from "#/lib/seo";
 
 export const Route = createFileRoute("/(public)/")({
   component: Page,
+  head: homeHead,
 });
 
 const [lesson] = lessons;
@@ -63,7 +65,7 @@ function Page() {
         </div>
         <section aria-label={"Sample question"} className={"rounded-2xl border border-divider bg-surface p-5 sm:p-7"}>
           <div className={"mb-5 flex items-center gap-3"}>
-            <img className={"size-14"} src={"/android-chrome-192x192.png"} width={56} height={56} alt={""} />
+            <img className={"size-14"} src={"/icon-192.png"} width={56} height={56} alt={""} />
             <Typography color={"textSecondary"}>Try a question from {lesson.name}.</Typography>
           </div>
           <Question heading={"h2"} question={sample} answer={answer} onAnswer={setAnswer} />

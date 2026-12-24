@@ -10,13 +10,13 @@ import { useLoad } from "#/hooks/use-load";
 import { useToast } from "#/hooks/use-toast";
 import { deleteExpenseAction, getExpenseAction, updateExpenseAction } from "#/lib/functions/expenses";
 import type { ExpenseInput } from "#/lib/schemas";
-import { pageHead } from "#/lib/utils";
+import { pageHead } from "#/lib/seo";
 
 import ExpenseForm from "./-components/expense-form";
 
 export const Route = createFileRoute("/(platform)/tracker/$id")({
-  head: pageHead("Edit Expense"),
   component: EditExpensePage,
+  head: () => pageHead("Edit Expense"),
 });
 
 function EditExpensePage() {
