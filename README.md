@@ -4,8 +4,6 @@
 
 Pennywise is a financial community and resource app that helps teenagers build money skills, from saving to managing debt and loans. It was built for the Code Overflow 2024 hackathon, where it won the Committee Choice Award.
 
-Users learn through short quizzes, earn points to redeem in a rewards shop, share posts with the community, ask an AI assistant for help, and track their spending against a monthly budget.
-
 ## Features
 
 - **Lessons**: Quiz lessons that award points once a day when every answer is correct.
