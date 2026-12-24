@@ -116,6 +116,19 @@ export default function LoginView() {
               <Button variant={"contained"} type={"submit"} size={"large"} loading={pending}>
                 {registering ? "Sign Up" : "Sign In"}
               </Button>
+              {registering && (
+                <Typography className={"text-center text-sm"} color={"textSecondary"}>
+                  By signing up, you agree to the{" "}
+                  <MuiLink href={"https://dennise.me/terms"} rel={"noopener"} target={"_blank"}>
+                    Terms of Service
+                  </MuiLink>{" "}
+                  and{" "}
+                  <MuiLink href={"https://dennise.me/privacy"} rel={"noopener"} target={"_blank"}>
+                    Privacy Policy
+                  </MuiLink>
+                  .
+                </Typography>
+              )}
             </>
           )}
         </Form>

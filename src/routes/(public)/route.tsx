@@ -1,3 +1,4 @@
+import { Link as MuiLink, Typography } from "@mui/material";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 import { ButtonLink } from "#/components/ui/links";
@@ -21,6 +22,19 @@ function Layout() {
       <main className={"flex-1"}>
         <Outlet />
       </main>
+      <footer className={"mx-auto w-full max-w-6xl px-4 md:px-8"}>
+        <div className={"flex flex-wrap items-center gap-x-6 border-t border-divider py-4"}>
+          <Typography className={"text-sm max-sm:w-full sm:mr-auto"} color={"textSecondary"}>
+            © {new Date().getFullYear()} Dennise Catolos
+          </Typography>
+          <MuiLink className={"inline-flex min-h-11 items-center text-sm"} href={"https://dennise.me/privacy"}>
+            Privacy Policy
+          </MuiLink>
+          <MuiLink className={"inline-flex min-h-11 items-center text-sm"} href={"https://dennise.me/terms"}>
+            Terms of Service
+          </MuiLink>
+        </div>
+      </footer>
     </div>
   );
 }
