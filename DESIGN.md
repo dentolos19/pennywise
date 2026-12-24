@@ -31,11 +31,11 @@
 
 ## Components
 
-- Put shared views, such as the login and message views, in `src/components/views/`. The router's loading, error, and not found states are in `src/components/`.
-- Put React contexts in `src/components/contexts/`. Show the result of an action with the toast context, which appears at the top, clear of the navigation. Show a problem with one field or form beside it instead.
+- Fill a page that has nothing else to show with [`src/components/message-view.tsx`](src/components/message-view.tsx).
+- Show the result of an action with `useToast` from [`src/hooks/use-toast.ts`](src/hooks/use-toast.ts), which appears at the top, clear of the navigation. Show a problem with one field or form beside it instead.
 - Build forms with [`src/components/ui/form.tsx`](src/components/ui/form.tsx), which passes the pending state to the submit button's `loading` prop and keeps the fields when saving fails. Give every field a `label`.
-- Load a page's data with `useLoad` from [`src/lib/use-load.ts`](src/lib/use-load.ts), which handles loading, failure, retrying, and ended sessions.
-- Format money and points with [`src/lib/money.ts`](src/lib/money.ts), show points with [`src/components/ui/points.tsx`](src/components/ui/points.tsx), take amounts with [`src/components/ui/money-field.tsx`](src/components/ui/money-field.tsx), and give numbers `tabular-nums`.
+- Load a page's data with `useLoad` from [`src/hooks/use-load.ts`](src/hooks/use-load.ts), which handles loading, failure, retrying, and ended sessions.
+- Format money and points with [`src/lib/money.ts`](src/lib/money.ts), show points with [`src/components/ui/points.tsx`](src/components/ui/points.tsx), take amounts with [`money-field.tsx`](<src/routes/(platform)/tracker/-components/money-field.tsx>), and give numbers `tabular-nums`.
 - Ask before deleting or spending points with [`src/components/ui/confirm-dialog.tsx`](src/components/ui/confirm-dialog.tsx).
 - Put route-only components in a `-components/` folder next to the route. Link with the router-aware components in [`src/components/ui/links.tsx`](src/components/ui/links.tsx).
 - Lists show `Skeleton` items while loading, [`src/components/ui/empty.tsx`](src/components/ui/empty.tsx) with what to do when empty, and the message view with `onRetry` when loading fails.

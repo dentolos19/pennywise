@@ -14,7 +14,7 @@
 
 `environment` selects the stage. An empty environment or `production` deploys the `production` stage; any other name deploys its own stage. `workerName` in `alchemy.run.ts` is the only hard-coded name, and every resource name derives from it. The `production` stage's app Worker is `pennywise-app` and its database `pennywise`. Every other stage appends its name, so the `staging` stage's Worker is `pennywise-app-staging` and its database `pennywise-staging`. The stack adopts nothing, so a name that already exists in Cloudflare fails the deploy instead of taking over a live resource. Only `production` is served on `pennywise.dennise.me`; other stages use their `workers.dev` URL.
 
-Deployed stages keep their state in Cloudflare, in the `pennywise-state` Worker, so CI and every machine with the Cloudflare credentials share it. Secrets stored in state are encrypted with `ALCHEMY_PASSWORD`; keep it in a password manager, since losing it loses access to them. The deployment token needs access to Workers Scripts, Workers KV, D1, and the `pennywise.dennise.me` zone's Workers routes.
+Deployed stages keep their state in the `denizen-state` Worker at `state.dennise.me`, which every project shares and the Denizen repository provisions, so CI and every machine with the Cloudflare credentials use the same state. Secrets stored in state are encrypted with `ALCHEMY_PASSWORD`; keep it in a password manager, since losing it loses access to them. The deployment token needs access to Workers Scripts, Workers KV, D1, and the `pennywise.dennise.me` zone's Workers routes.
 
 ## Secrets
 
@@ -34,6 +34,7 @@ In `production`, the database and the Worker are protected: a plan that would re
 | ------------ | --------------------------------- | -------------------- |
 | `AUTH_LIMIT` | Sign-in and sign-up, by client IP | 10 requests a minute |
 | `CHAT_LIMIT` | `/api/chat`, by signed-in user    | 10 requests a minute |
+| `POST_LIMIT` | Post changes, by signed-in user   | 10 requests a minute |
 
 Requests beyond a limit get a `429`. Cloudflare counts per location, so the limits are approximate, and a limiter that fails allows the request. `namespaceId` is shared by every Worker in the account, and Pennywise uses the 1500s.
 

@@ -11,8 +11,8 @@ Pennywise is a financial community and resource app that increases awareness and
 ## Core Features
 
 - **Landing Page**: Visitors can try one question from the first lesson before signing up. Someone already signed in gets links into the app instead.
-- **Accounts**: Users sign up and sign in with email and password through Better Auth. Sessions last seven days. See [`src/lib/auth.ts`](src/lib/auth.ts).
-- **Lessons**: The learn page lists quiz lessons from [`src/data/lessons.json`](src/data/lessons.json). The learn page puts the next lesson to take first. Choices appear in a new order each attempt, and after each question the learner sees the correct answer and why it is correct. Answering every question correctly awards the lesson's points once a day, which the server validates in [`src/lib/rewards.ts`](src/lib/rewards.ts), and marks the lesson as passed. See [0007](docs/decisions/0007-daily-lesson-awards.md).
+- **Accounts**: Users sign up and sign in with email and password through Better Auth. Sessions last seven days. See [`src/lib/auth.server.ts`](src/lib/auth.server.ts).
+- **Lessons**: The learn page lists quiz lessons from [`src/data/lessons.json`](src/data/lessons.json), with the next one to take first. Choices appear in a new order each attempt, and after each question the learner sees the correct answer and why it is correct. Answering every question correctly awards the lesson's points once a day, which the server validates in [`src/lib/rewards.server.ts`](src/lib/rewards.server.ts), and marks the lesson as passed. See [0007](docs/decisions/0007-daily-lesson-awards.md).
 - **Resources**: The learn page also links to external articles from [`src/data/resources.json`](src/data/resources.json).
 - **Shop**: Users redeem points for rewards listed in [`src/data/shop.json`](src/data/shop.json). Each item shows how many points are missing, and redeeming asks for confirmation. Redemption fails when the user has too few points.
 - **Community**: Users publish text posts, and can edit or delete their own. A post can also carry an image address, which the form does not offer. The feed shows the latest 100 posts.
@@ -22,7 +22,7 @@ Pennywise is a financial community and resource app that increases awareness and
 
 ## Scope
 
-- Users can only read and change their own expenses.
+- Users can only read and change their own expenses, and only change their own posts.
 - Lessons, resources, and shop items are static data in the repository, not managed in the app.
 - Shop redemptions deduct points only. There is no fulfillment of the rewards.
 - Email addresses cannot be changed after sign-up.

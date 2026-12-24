@@ -9,7 +9,7 @@ The server checked a lesson's answers but kept no record of who had passed it, s
 
 ## Decision
 
-Record each award in an `awards` table whose primary key is the user, the lesson, and the date, so a lesson awards its points once a day. [`completeLesson`](../../src/lib/rewards.ts) adds the points and records the award in one D1 batch, so repeated or simultaneous requests award once. The day starts at midnight in Singapore.
+Record each award in an `awards` table whose primary key is the user, the lesson, and the date, so a lesson awards its points once a day. [`completeLesson`](../../src/lib/rewards.server.ts) adds the points and records the award in one D1 batch, so repeated or simultaneous requests award once. The day starts at midnight in Singapore.
 
 ### Alternatives Considered
 
