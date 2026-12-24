@@ -92,7 +92,11 @@ export default function AppShell(props: { children: ReactNode }) {
             {profile.icon}
           </IconButtonLink>
         </header>
-        <main className={"flex min-w-0 flex-1 flex-col outline-none"} id={"content"} tabIndex={-1}>
+        <main
+          className={"flex min-w-0 flex-1 flex-col outline-none [view-transition-name:content]"}
+          id={"content"}
+          tabIndex={-1}
+        >
           {props.children}
         </main>
       </div>

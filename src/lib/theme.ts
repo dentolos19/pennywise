@@ -24,7 +24,7 @@ const theme = createTheme({
     // Touch targets of at least 44 pixels.
     MuiButton: {
       defaultProps: { disableElevation: true },
-      styleOverrides: { root: { minHeight: 44 } },
+      styleOverrides: { root: { minHeight: 44, "&:active": { transform: "translateY(1px)" } } },
       variants: [
         {
           props: { color: "inherit", variant: "outlined" },

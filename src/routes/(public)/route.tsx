@@ -19,7 +19,7 @@ function Layout() {
           {auth.user ? "Open App" : "Sign In"}
         </ButtonLink>
       </header>
-      <main className={"flex-1"}>
+      <main className={"flex-1 [view-transition-name:content]"}>
         <Outlet />
       </main>
       <footer className={"mx-auto w-full max-w-6xl px-4 md:px-8"}>

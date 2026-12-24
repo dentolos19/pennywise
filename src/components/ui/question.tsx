@@ -12,7 +12,7 @@ type QuestionData = { statement: string; choices: string[]; answerIndex: number;
  * Choices keep the index they have in the data, whatever `order` shows them in.
  */
 export default function Question(props: {
-  heading: "h1" | "h2";
+  heading: "h1" | "h2" | "h3";
   question: QuestionData;
   answer?: number;
   order?: number[];
@@ -37,7 +37,7 @@ export default function Question(props: {
             <li key={choice}>
               <ButtonBase
                 className={cn(
-                  "flex min-h-14 w-full items-start justify-start gap-3 rounded-xl border border-divider bg-ground px-4 py-3.5 text-left text-base transition-colors",
+                  "flex min-h-14 w-full items-start justify-start gap-3 rounded-xl border border-divider bg-ground px-4 py-3.5 text-left text-base transition duration-200 active:translate-y-0.5",
                   !answered && "hover:border-primary",
                   correct && "border-success bg-success/10",
                   wrong && "border-error bg-error/10",
@@ -47,7 +47,12 @@ export default function Question(props: {
                 onClick={() => props.onAnswer(index)}
               >
                 <Icon
-                  className={cn("shrink-0", correct ? "text-success" : wrong ? "text-error" : "text-muted")}
+                  key={String(answered)}
+                  className={cn(
+                    "shrink-0",
+                    answered && "animate-pop",
+                    correct ? "text-success" : wrong ? "text-error" : "text-muted",
+                  )}
                   aria-hidden
                 />
                 <span>
@@ -62,7 +67,7 @@ export default function Question(props: {
       </ul>
       <div aria-live={"polite"}>
         {answered && (
-          <div className={"mt-5"}>
+          <div className={"mt-5 animate-rise"}>
             <Typography className={"text-lg font-bold"}>
               {answer === question.answerIndex ? "Correct" : "Not Quite"}
             </Typography>

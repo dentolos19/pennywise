@@ -55,7 +55,7 @@ export default function LoginView() {
   };
 
   return (
-    <main className={"flex flex-1 flex-col items-center justify-center px-4 py-10"}>
+    <main className={"flex flex-1 flex-col items-center justify-center px-4 py-10 [view-transition-name:content]"}>
       <Link className={"mb-8 rounded"} to={"/"}>
         <img className={"h-12"} src={"/title.png"} width={226} height={48} alt={"Pennywise"} />
       </Link>

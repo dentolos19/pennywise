@@ -21,6 +21,17 @@
 - Content that grows after an action, such as a question's explanation, starts at the top of the page and grows downward, so what was tapped stays in place.
 - Every page ends with a slim notice that the app is a concept, not for use in real situations. It stays fixed at the bottom of the screen, so anything pinned there or sized to the screen subtracts `--bottom-height`, which also covers the navigation bar.
 
+## Landing Page
+
+- The page opens on `$100` as coins, one for each dollar. Buying something empties coins, saving turns them white, and the raccoon says what the choice costs over a month. Keep it the only animated thing in the first view.
+- Below it, visitors try a question from any lesson, then see the shop's photos.
+
+## Motion
+
+- Pages fade into each other through view transitions, while the header and navigation stay still. Give the element that changes `[view-transition-name:content]`.
+- Use `animate-rise` for text that appears after an action and `animate-pop` for its icon. Buttons move down a little when pressed.
+- Movements take at most 400 milliseconds, and people who prefer reduced motion get none.
+
 ## Components
 
 - Show the result of an action with [`useToast`](src/hooks/use-toast.ts). Show a problem with one field or form beside it instead.
