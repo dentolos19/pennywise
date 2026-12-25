@@ -52,6 +52,8 @@ function createAuth() {
       updateAge: 60 * 60 * 24, // 1 day
     },
     advanced: {
+      cookiePrefix: "pennywise",
+      cookies: { session_token: { name: "pennywise.sessionToken" } },
       // Cloudflare sets this header. The default, `x-forwarded-for`, can carry an address the client chose.
       ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
     },

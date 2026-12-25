@@ -8,7 +8,7 @@ const { getAuth, requireUserId } = await import("#/lib/auth.server");
 
 test("a request needs a valid session cookie to act as a user", async () => {
   const { cookie, user } = await signUp("Session");
-  expect(cookie).toStartWith("better-auth.session_token=");
+  expect(cookie).toStartWith("pennywise.sessionToken=");
   expect(await requireUserId(new Headers({ cookie }))).toBe(user.id);
 
   await expect(requireUserId(new Headers())).rejects.toThrow("Authentication required.");
