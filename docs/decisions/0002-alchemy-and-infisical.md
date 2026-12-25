@@ -34,6 +34,7 @@ The client no longer reads `NEXT_PUBLIC_APP_URL` at build time. The auth client 
 - Losing `ALCHEMY_PASSWORD` loses access to the secrets stored in state.
 - The old `pennywise` Worker was deleted once the domain served `pennywise-app`, and Neon was retired the same day, so there is no rollback to the Neon-backed release.
 - The `BETTER_AUTH_SECRET`, `DATABASE_URL`, and `OPENROUTER_API_KEY` secrets and the variables in the GitHub `Production` environment became unused at the cutover and were removed.
+- On December 25, 2026, the production Worker was renamed in place from `pennywise-app` to `pennywise`, because the app's main resources share its plain name. Cloudflare kept the Worker's ID, domains, and data. Mentions of `pennywise-app` in earlier text use the old name.
 
 ### References
 

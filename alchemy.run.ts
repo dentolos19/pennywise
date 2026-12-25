@@ -17,9 +17,9 @@ const domain = "pennywise.dennise.me";
 const title = "Pennywise";
 
 /**
- * Derives every resource name from `workerName`: the app Worker is `pennywise-app` and the database `pennywise`. Every
- * stage other than production appends its own name, so `pennywise-app` becomes `pennywise-app-staging`. Names only
- * allow lowercase letters, digits, and hyphens, so `dev_dennise` becomes `dev-dennise`.
+ * Derives every resource name from `workerName`: the app Worker and the database are `pennywise`. Every other stage
+ * appends its own name, so `pennywise` becomes `pennywise-staging`. Names only allow lowercase letters, digits, and
+ * hyphens, so `dev_dennise` becomes `dev-dennise`.
  */
 const names = Effect.gen(function* () {
   const { stage } = yield* Stack;
@@ -50,7 +50,7 @@ export const App = Cloudflare.Website.Vite(
     // Worker is served at, which is `workers.dev` when deployed and the local server under `alchemy dev`.
     const url = production ? `https://${domain}` : Cloudflare.Worker.URL;
     return {
-      name: name("app"),
+      name: name(),
       main: "./src/server.ts",
       compatibility: { date: "2026-10-01", flags: ["nodejs_compat"] },
       // Production is served only on its custom domain; other stages use their workers.dev URL.
