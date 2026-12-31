@@ -4,6 +4,16 @@
 
 `src/routeTree.gen.ts` is written by the running server. `bun x tsr generate` writes it without one.
 
+## Secrets
+
+Connect Alchemy to Infisical once.
+
+```sh
+bunx alchemy profile edit --add Infisical
+```
+
+Without Infisical access, copy [`.env.template`](../../.env.template) to `.env` and fill in your own keys, or ask the owner for them.
+
 ## Database
 
 - After changing [`schema.ts`](../../src/lib/database/schema.ts), run `bun x drizzle-kit generate --name <change>`. The migration applies on the next `just start` or deployment. Never edit one that has been deployed.

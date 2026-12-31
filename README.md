@@ -1,68 +1,48 @@
-<img alt="Pennywise" src="banner.png">
+<img alt="Pennywise" src="docs/banner.png">
+
+[![Website: pennywise.dennise.me](https://img.shields.io/badge/Website-pennywise.dennise.me-e8a93a?style=flat-square)](https://pennywise.dennise.me)
 
 ---
 
-Pennywise is a financial community and resource app that helps teenagers build money skills, from saving to managing debt and loans. It was built for the Code Overflow 2024 hackathon, where it won the Committee Choice Award.
+Pennywise helps teenagers build money skills, from saving to managing debt. It was built for the Code Overflow 2024 hackathon, where it won the Committee Choice Award.
+
+> [!NOTE]
+> This is a concept project and is not for use in real situations.
+
+<img alt="The Pennywise home page with a budgeting game" src="docs/demo.png">
 
 ## Features
 
-- **Lessons**: Quiz lessons that award points once a day when every answer is correct.
-- **Resources**: Curated external articles on personal finance.
-- **Shop**: Rewards that users redeem with their points.
-- **Community**: Text posts that users can edit or delete.
-- **Assistance**: An AI assistant that streams answers from an OpenRouter model.
-- **Budgeting**: An expense tracker with a monthly budget and this month's spending by category.
+- **Lessons**: Take quizzes that award points.
+- **Resources**: Read articles on personal finance.
+- **Budgeting**: Track expenses against a monthly budget.
+- **Shop**: Redeem points for rewards.
+- **Community**: Share posts with other users.
+- **Assistant**: Ask an AI assistant about money.
 
-## Tech Stack
+## Development
 
-- [TanStack Start](https://tanstack.com/start) for routing, server rendering, and server functions.
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/) and [D1](https://developers.cloudflare.com/d1/) for hosting and the database.
-- [Alchemy](https://alchemy.run) for declaring and deploying the Cloudflare resources.
-- [Infisical](https://infisical.com) for application secrets.
-- [React](https://react.dev) for the user interface.
-- [MUI](https://mui.com/material-ui/) and [Tailwind CSS](https://tailwindcss.com) for components and styling.
-- [Drizzle ORM](https://orm.drizzle.team) for the database schema, queries, and migrations.
-- [Better Auth](https://better-auth.com) for email and password accounts.
-- [AI SDK](https://ai-sdk.dev) and [OpenRouter](https://openrouter.ai) for the AI assistant.
-- [Bun](https://bun.sh) for dependencies, linting, formatting, type checking, and tests.
-
-## Getting Started
-
-### Prerequisites
+You need:
 
 - [Bun](https://bun.sh) 1.5 or newer
 - [Node.js](https://nodejs.org) 22.23 or newer
 - [Just](https://just.systems)
 
-### Setup
+```sh
+just setup
+just start
+```
 
-1. Run `just setup` to install packages.
+Then open http://localhost:3000.
 
-   ```sh
-   just setup
-   ```
-
-2. Connect Alchemy to the `pennywise` project in Infisical. Without Infisical access, copy `.env.template` to `.env` and fill in your own or the owner's secrets.
-
-   ```sh
-   bunx alchemy profile edit --add Infisical
-   ```
-
-3. Run `just start` and open http://localhost:3000. The app runs against a local D1 database.
-
-   ```sh
-   just start
-   ```
+Secrets come from Infisical or a `.env` file. Set them up first by following [Local Development](docs/guides/development.md).
 
 ## Documentation
 
-- [Agent Instructions](AGENTS.md)
-- [Product Specifications](PRODUCT.md)
-- [Design System](DESIGN.md)
-- [Documentation Guidelines](docs/README.md)
 - [Local Development](docs/guides/development.md)
 - [Deployment](docs/guides/deployment.md)
 - [Security Checks](docs/guides/security-checks.md)
+- [Agent Instructions](AGENTS.md)
 
 ## License
 
